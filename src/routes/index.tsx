@@ -131,7 +131,7 @@ function Index() {
       <header className="border-b bg-card">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-6 py-5">
           <div className="flex items-center gap-4">
-            <img src={logo.url} alt="Alliança" className="h-12 w-auto dark:rounded dark:bg-primary-foreground dark:p-1" />
+            <img src={logo.url} alt="Alliança" className="h-12 w-auto dark:brightness-0 dark:invert" />
             <div className="border-l pl-4">
               <h1 className="font-serif text-lg font-bold text-primary sm:text-xl">Hospital Ipiranga (Mogi das Cruzes)</h1>
               <p className="text-sm uppercase tracking-widest text-muted-foreground">Resultados pânico</p>

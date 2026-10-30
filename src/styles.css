@@ -63,8 +63,8 @@
 
 :root {
   --radius: 0.5rem;
-  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
-  --font-serif: "Libre Baskerville", Georgia, serif;
+  --font-sans: "Manrope", system-ui, sans-serif;
+  --font-serif: "Fraunces", Georgia, serif;
   --background: oklch(0.975 0.005 240);
   --foreground: oklch(0.28 0.06 255);
   --card: oklch(1 0 0);
