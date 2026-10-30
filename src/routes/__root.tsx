@@ -80,6 +80,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Hospital Ipiranga (Mogi das Cruzes) — Resultados pânico" },
       { name: "description", content: "Timer de alerta para consulta de resultados pânico." },
+      { name: "robots", content: "noindex, nofollow, noarchive, nosnippet, noimageindex" },
+      { name: "googlebot", content: "noindex, nofollow, noarchive, nosnippet, noimageindex" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
