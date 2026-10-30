@@ -155,44 +155,45 @@ function Index() {
         </div>
       )}
 
-      <main className="mx-auto max-w-3xl space-y-6 px-6 py-10">
-        <section className="rounded-lg border bg-card p-8 text-center shadow-sm">
+      <main className="mx-auto max-w-3xl space-y-4 px-6 py-8">
+        <section className="relative overflow-hidden rounded-xl border bg-card p-10 text-center shadow-xl ring-1 ring-primary/10 sm:p-14">
+          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-accent to-primary" />
           <p className="text-xs uppercase tracking-widest text-muted-foreground">
             {endAt ? "Próximo alerta em" : "Timer parado"}
           </p>
-          <p className="my-4 font-timer text-7xl font-bold tabular-nums text-primary">{fmt(remaining)}</p>
-          <div className="mx-auto mb-6 h-1.5 max-w-sm overflow-hidden rounded-full bg-secondary">
+          <p className="my-5 font-timer text-8xl font-bold tabular-nums tracking-tight text-primary sm:text-9xl">{fmt(remaining)}</p>
+          <div className="mx-auto mb-8 h-2 max-w-md overflow-hidden rounded-full bg-secondary">
             <div className="h-full bg-accent transition-all" style={{ width: `${progress * 100}%` }} />
           </div>
           <div className="flex flex-wrap justify-center gap-3">
             {!endAt ? (
-              <button onClick={start} className="rounded-md bg-primary px-8 py-3 font-semibold text-primary-foreground hover:opacity-90">Iniciar</button>
+              <button onClick={start} className="rounded-md bg-primary px-10 py-4 text-lg font-semibold text-primary-foreground hover:opacity-90">Iniciar</button>
             ) : (
-              <button onClick={stop} className="rounded-md border px-8 py-3 font-semibold text-foreground hover:bg-muted">Parar</button>
+              <button onClick={stop} className="rounded-md border px-10 py-4 text-lg font-semibold text-foreground hover:bg-muted">Parar</button>
             )}
             {ringing && (
-              <button onClick={stopRinging} className="animate-panic rounded-md bg-destructive px-8 py-3 font-semibold text-destructive-foreground">Dispensar alarme</button>
+              <button onClick={stopRinging} className="animate-panic rounded-md bg-destructive px-10 py-4 text-lg font-semibold text-destructive-foreground">Dispensar alarme</button>
             )}
           </div>
         </section>
 
-        <section className="rounded-lg border bg-card p-8 shadow-sm">
-          <h2 className="mb-6 font-serif text-lg font-bold text-primary">Configurações</h2>
-          <div className="grid gap-6 sm:grid-cols-2">
+        <section className="rounded-lg border bg-card p-5 shadow-sm">
+          <h2 className="mb-3 font-serif text-base font-bold text-primary">Configurações</h2>
+          <div className="grid gap-4 sm:grid-cols-2">
             <label className="block">
-              <span className="text-sm font-medium">Intervalo (minutos)</span>
+              <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Intervalo (minutos)</span>
               <input
                 type="number" min={1} max={720} value={s.minutes} disabled={!!endAt}
                 onChange={(e) => setS({ ...s, minutes: Math.max(1, Number(e.target.value) || 1) })}
-                className="mt-2 w-full rounded-md border bg-background px-3 py-2 disabled:opacity-60"
+                className="mt-1.5 w-full rounded-md border bg-background px-3 py-1.5 text-sm disabled:opacity-60"
               />
             </label>
             <label className="block">
-              <span className="text-sm font-medium">Som do alarme</span>
-              <div className="mt-2 flex gap-2">
+              <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Som do alarme</span>
+              <div className="mt-1.5 flex gap-2">
                 <select
                   value={s.sound} onChange={(e) => setS({ ...s, sound: e.target.value })}
-                  className="w-full rounded-md border bg-background px-3 py-2"
+                  className="w-full rounded-md border bg-background px-3 py-1.5 text-sm"
                 >
                   {Object.entries(SOUNDS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
                 </select>
@@ -200,10 +201,10 @@ function Index() {
               </div>
             </label>
             <fieldset className="sm:col-span-2">
-              <span className="text-sm font-medium">Comportamento do alarme</span>
-              <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Comportamento do alarme</span>
+              <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
                 {[{ v: false, l: "Tocar apenas uma vez" }, { v: true, l: "Tocar até ser dispensado" }].map((o) => (
-                  <label key={String(o.v)} className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 ${s.repeat === o.v ? "border-accent bg-secondary" : ""}`}>
+                  <label key={String(o.v)} className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-1.5 text-sm ${s.repeat === o.v ? "border-accent bg-secondary" : ""}`}>
                     <input type="radio" checked={s.repeat === o.v} onChange={() => setS({ ...s, repeat: o.v })} className="accent-primary" />
                     {o.l}
                   </label>
@@ -211,7 +212,7 @@ function Index() {
               </div>
             </fieldset>
           </div>
-          <p className="mt-6 text-xs text-muted-foreground">
+          <p className="mt-3 text-[11px] text-muted-foreground">
             O timer continua em segundo plano enquanto esta aba estiver aberta. Permita notificações para ser avisado em outras janelas.
           </p>
         </section>
