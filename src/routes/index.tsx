@@ -160,7 +160,7 @@ function Index() {
           <p className="text-xs uppercase tracking-widest text-muted-foreground">
             {endAt ? "Próximo alerta em" : "Timer parado"}
           </p>
-          <p className="my-4 font-serif text-7xl font-bold tabular-nums text-primary">{fmt(remaining)}</p>
+          <p className="my-4 font-timer text-7xl font-bold tabular-nums text-primary">{fmt(remaining)}</p>
           <div className="mx-auto mb-6 h-1.5 max-w-sm overflow-hidden rounded-full bg-secondary">
             <div className="h-full bg-accent transition-all" style={{ width: `${progress * 100}%` }} />
           </div>
