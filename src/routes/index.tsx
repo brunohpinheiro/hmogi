@@ -32,7 +32,7 @@ function readCookie(): Settings {
   if (typeof document === "undefined") return DEFAULTS;
   const m = document.cookie.match(new RegExp(`(?:^|; )${COOKIE}=([^;]*)`));
   if (!m) return DEFAULTS;
-  try { return { ...DEFAULTS, ...JSON.parse(decodeURIComponent(m[1])) }; } catch { return DEFAULTS; }
+  try { return { ...DEFAULTS, ...JSON.parse(decodeURIComponent(m[1] ?? "")) }; } catch { return DEFAULTS; }
 }
 function writeCookie(s: Settings) {
   document.cookie = `${COOKIE}=${encodeURIComponent(JSON.stringify(s))}; max-age=31536000; path=/; SameSite=Lax`;
@@ -72,7 +72,7 @@ function Index() {
 
   const playOnce = useCallback((key: string) => {
     const ctx = ensureAudio();
-    const def = SOUNDS[key] ?? SOUNDS.bip;
+    const def = SOUNDS[key] ?? SOUNDS["bip"]!;
     let t = ctx.currentTime + 0.02;
     for (const [f, d] of def.notes) {
       if (f > 0) {
