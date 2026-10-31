@@ -10,33 +10,53 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CorantesRouteImport } from './routes/corantes'
+import { Route as TestesRapidosRouteImport } from './routes/testes-rapidos'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CorantesRoute = CorantesRouteImport.update({
+  id: '/corantes',
+  path: '/corantes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TestesRapidosRoute = TestesRapidosRouteImport.update({
+  id: '/testes-rapidos',
+  path: '/testes-rapidos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/corantes': typeof CorantesRoute
+  '/testes-rapidos': typeof TestesRapidosRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/corantes': typeof CorantesRoute
+  '/testes-rapidos': typeof TestesRapidosRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/corantes': typeof CorantesRoute
+  '/testes-rapidos': typeof TestesRapidosRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/corantes' | '/testes-rapidos'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/corantes' | '/testes-rapidos'
+  id: '__root__' | '/' | '/corantes' | '/testes-rapidos'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CorantesRoute: typeof CorantesRoute
+  TestesRapidosRoute: typeof TestesRapidosRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +68,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/corantes': {
+      id: '/corantes'
+      path: '/corantes'
+      fullPath: '/corantes'
+      preLoaderRoute: typeof CorantesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/testes-rapidos': {
+      id: '/testes-rapidos'
+      path: '/testes-rapidos'
+      fullPath: '/testes-rapidos'
+      preLoaderRoute: typeof TestesRapidosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CorantesRoute: CorantesRoute,
+  TestesRapidosRoute: TestesRapidosRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
