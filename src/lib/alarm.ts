@@ -1,0 +1,65 @@
+export type TimerCfg = { minutes: number; sound: string; repeat: boolean };
+
+export const SOUNDS: Record<string, { label: string; notes: [number, number][]; type: OscillatorType }> = {
+  bip: { label: "Bipe hospitalar", type: "sine", notes: [[880, 0.15], [0, 0.1], [880, 0.15], [0, 0.1], [880, 0.15]] },
+  sirene: { label: "Sirene", type: "sawtooth", notes: [[600, 0.3], [900, 0.3], [600, 0.3], [900, 0.3]] },
+  campainha: { label: "Campainha", type: "triangle", notes: [[1046, 0.25], [784, 0.4]] },
+  carrilhao: { label: "Carrilhão", type: "sine", notes: [[659, 0.3], [523, 0.3], [587, 0.3], [392, 0.6]] },
+  urgente: { label: "Alerta urgente", type: "square", notes: [[1200, 0.08], [0, 0.05], [1200, 0.08], [0, 0.05], [1200, 0.08], [0, 0.05], [1200, 0.08]] },
+};
+
+let ctx: AudioContext | null = null;
+
+export function ensureAudio() {
+  if (!ctx) {
+    ctx = new AudioContext();
+    // Silent oscillator keeps the audio context alive while the tab is in background
+    const g = ctx.createGain(); g.gain.value = 0.0001;
+    const o = ctx.createOscillator(); o.connect(g).connect(ctx.destination); o.start();
+  }
+  if (ctx.state === "suspended") void ctx.resume();
+  return ctx;
+}
+
+export function playSound(key: string) {
+  const c = ensureAudio();
+  const def = SOUNDS[key] ?? SOUNDS["bip"]!;
+  let t = c.currentTime + 0.02;
+  for (const [f, d] of def.notes) {
+    if (f > 0) {
+      const o = c.createOscillator(); const g = c.createGain();
+      o.type = def.type; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.3, t + 0.01);
+      g.gain.linearRampToValueAtTime(0, t + d);
+      o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + 0.02);
+    }
+    t += d;
+  }
+  return (t - c.currentTime) * 1000;
+}
+
+export function askNotify() {
+  if ("Notification" in window && Notification.permission === "default") void Notification.requestPermission();
+}
+export function notify(body: string, sticky: boolean) {
+  if ("Notification" in window && Notification.permission === "granted") {
+    new Notification("Hospital Ipiranga", { body, requireInteraction: sticky });
+  }
+}
+
+export function readCookie<T>(name: string, fallback: T): T {
+  if (typeof document === "undefined") return fallback;
+  const m = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
+  if (!m) return fallback;
+  try { return JSON.parse(decodeURIComponent(m[1] ?? "")) as T; } catch { return fallback; }
+}
+export function writeCookie(name: string, v: unknown) {
+  document.cookie = `${name}=${encodeURIComponent(JSON.stringify(v))}; max-age=31536000; path=/; SameSite=Lax`;
+}
+
+export function fmt(ms: number) {
+  const t = Math.max(0, Math.ceil(ms / 1000));
+  return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+}
+
+export const uid = () => Math.random().toString(36).slice(2, 9);
