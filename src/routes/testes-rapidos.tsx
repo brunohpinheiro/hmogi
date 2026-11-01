@@ -28,7 +28,7 @@ function Page() {
   useEffect(() => { if (loaded) writeCookie(COOKIE, list); }, [list, loaded]);
 
   return (
-    <AppShell subtitle="Testes rápidos">
+    <AppShell>
       <main className="mx-auto grid max-w-5xl gap-5 px-6 py-8 sm:grid-cols-2 lg:grid-cols-4">
         {list.map((c, i) => (
           <ClockTimer key={i} label={`Timer ${i + 1}`} cfg={c} onChange={(n) => setList(list.map((x, j) => (j === i ? n : x)))} />

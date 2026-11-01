@@ -11,7 +11,7 @@ const NAV = [
   { to: "/corantes", label: "Corantes" },
 ] as const;
 
-export function AppShell({ subtitle, children }: { subtitle: string; children: ReactNode }) {
+export function AppShell({ children }: { children: ReactNode }) {
   const [dark, setDark] = useState(false);
   useEffect(() => { setDark(readCookie("panico_dark", false)); }, []);
   useEffect(() => { document.documentElement.classList.toggle("dark", dark); }, [dark]);
@@ -24,8 +24,7 @@ export function AppShell({ subtitle, children }: { subtitle: string; children: R
           <div className="flex min-w-0 items-center gap-3 sm:gap-4">
             <img src={logo.url} alt="Alliança" className="h-10 w-auto shrink-0 dark:brightness-0 dark:invert sm:h-12" />
             <div className="min-w-0 border-l pl-3 sm:pl-4">
-              <h1 className="font-serif text-lg font-bold text-primary sm:text-xl">Hospital Ipiranga (Mogi das Cruzes)</h1>
-              <p className="text-xs uppercase text-muted-foreground sm:text-sm">{subtitle}</p>
+              <h1 className="font-serif text-lg font-bold text-primary sm:text-xl">Hospital Ipiranga</h1>
             </div>
           </div>
           <Button variant="outline"

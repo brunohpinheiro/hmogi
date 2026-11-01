@@ -8,7 +8,7 @@ import { fmt, PANIC_DEFAULT, playSound, readCookie, SOUNDS, writeCookie, type Ti
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Hospital Ipiranga (Mogi das Cruzes) — Resultados pânico" },
+      { title: "Hospital Ipiranga — Resultados pânico" },
       { name: "description", content: "Timer de alerta periódico para consultar a tela de resultados pânico." },
       { property: "og:title", content: "Hospital Ipiranga — Resultados pânico" },
       { property: "og:description", content: "Timer de alerta periódico para consultar a tela de resultados pânico." },
@@ -31,7 +31,7 @@ function Index() {
   const t = useAlarmTimer({ ...s, autoRestart: true, message: "Consulte a tela de pânico" });
 
   return (
-    <AppShell subtitle="Resultados pânico">
+    <AppShell>
       {t.flash && <FlashBanner text="Consulte a tela de pânico" />}
       <main className="mx-auto max-w-3xl space-y-4 px-6 py-8">
         <section className="relative overflow-hidden rounded-2xl border-2 border-accent/40 bg-card px-6 py-12 text-center shadow-2xl ring-4 ring-accent/10 sm:py-16">
@@ -39,7 +39,7 @@ function Index() {
           <p className="text-sm font-semibold uppercase tracking-[0.3em] text-muted-foreground">
             {t.running ? "Próximo alerta em" : "Timer parado"}
           </p>
-          <p className={`my-6 font-timer text-7xl font-bold leading-none tabular-nums text-primary sm:text-[10rem] ${t.ringing ? "animate-panic" : ""}`}>
+          <p className={`my-6 font-panic-timer text-7xl font-bold leading-none tabular-nums text-primary sm:text-[10rem] ${t.ringing ? "animate-panic" : ""}`}>
             {fmt(t.remaining)}
           </p>
           <div className="mx-auto mb-10 h-3 max-w-lg overflow-hidden rounded-full bg-secondary">

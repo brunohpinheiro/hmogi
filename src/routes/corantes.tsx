@@ -36,7 +36,7 @@ function Page() {
   const updT = (sid: string, tid: string, p: Partial<T>) => upd(sid, (s) => ({ ...s, timers: s.timers.map((x) => (x.id === tid ? { ...x, ...p } : x)) }));
 
   return (
-    <AppShell subtitle="Corantes">
+    <AppShell>
       <main className="mx-auto max-w-5xl space-y-6 px-6 py-8">
         <div className="flex justify-end">
           <Button onClick={() => setSecs([...secs, { id: uid(), name: "Nova seção", timers: [t("Timer 1", 5)] }])}>

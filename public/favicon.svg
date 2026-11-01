@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>:root{--alert-fill:oklch(0.72 0.08 235);--alert-ink:oklch(0.33 0.08 255)}</style>
+  <path d="M27.7 8.7a5 5 0 0 1 8.6 0l24 41.4A5 5 0 0 1 56 57H8a5 5 0 0 1-4.3-6.9Z" fill="var(--alert-fill)" stroke="var(--alert-ink)" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M32 23v15" stroke="var(--alert-ink)" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="32" cy="47" r="3.5" fill="var(--alert-ink)"/>
+</svg>
