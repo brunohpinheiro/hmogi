@@ -1,3 +1,4 @@
+// @refresh reset
 import { useCallback, useEffect, useRef, useState } from "react";
 import { askNotify, ensureAudio, notify, playSound, type TimerCfg } from "@/lib/alarm";
 

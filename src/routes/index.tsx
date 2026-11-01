@@ -1,3 +1,5 @@
+// @refresh reset
+// Remount after preview edits: custom timer hooks can change their hook signature.
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AppShell, FlashBanner } from "@/components/AppShell";
