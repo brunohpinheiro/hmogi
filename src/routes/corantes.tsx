@@ -3,7 +3,8 @@ import { Minus, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { ClockTimer } from "@/components/ClockTimer";
-import { readCookie, uid, writeCookie, type TimerCfg } from "@/lib/alarm";
+import { Button } from "@/components/ui/button";
+import { readCookie, STAIN_DEFAULTS, uid, writeCookie, type TimerCfg } from "@/lib/alarm";
 
 export const Route = createFileRoute("/corantes")({
   head: () => ({
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/corantes")({
 type T = TimerCfg & { id: string; label: string };
 type Section = { id: string; name: string; timers: T[] };
 const t = (label: string, minutes: number): T => ({ id: uid(), label, minutes, sound: "bip", repeat: false });
-const DEFAULTS: Section[] = [{ id: "leishman", name: "Leishman", timers: [t("Corante", 3), t("Tampão", 5)] }];
+const DEFAULTS: Section[] = STAIN_DEFAULTS;
 const COOKIE = "panico_corantes";
 
 function Page() {
@@ -38,18 +39,17 @@ function Page() {
     <AppShell subtitle="Corantes">
       <main className="mx-auto max-w-5xl space-y-6 px-6 py-8">
         <div className="flex justify-end">
-          <button onClick={() => setSecs([...secs, { id: uid(), name: "Nova seção", timers: [t("Timer 1", 5)] }])}
-            className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">
+          <Button onClick={() => setSecs([...secs, { id: uid(), name: "Nova seção", timers: [t("Timer 1", 5)] }])}>
             <Plus className="h-4 w-4" /> Adicionar seção
-          </button>
+          </Button>
         </div>
         {secs.length === 0 && <p className="text-center text-sm text-muted-foreground">Nenhuma seção. Adicione uma acima.</p>}
         {secs.map((s) => (
-          <section key={s.id} className="relative rounded-xl border bg-card/50 p-5 shadow-sm">
-            <button onClick={() => { if (confirm(`Excluir a seção "${s.name}"?`)) setSecs(secs.filter((x) => x.id !== s.id)); }}
-              aria-label="Excluir seção" className="absolute right-3 top-3 rounded-md border p-1.5 text-muted-foreground hover:bg-muted hover:text-destructive">
+          <section key={s.id} className="relative border-t pt-5">
+            <Button variant="outline" size="icon" onClick={() => { if (confirm(`Excluir a seção "${s.name}"?`)) setSecs(secs.filter((x) => x.id !== s.id)); }}
+              aria-label="Excluir seção" title="Excluir seção" className="absolute right-0 top-3 text-muted-foreground hover:text-destructive">
               <Minus className="h-4 w-4" />
-            </button>
+            </Button>
             <input value={s.name} onChange={(e) => upd(s.id, (x) => ({ ...x, name: e.target.value }))} aria-label="Nome da seção"
               className="mb-4 mr-12 w-[calc(100%-3rem)] border-b border-transparent bg-transparent font-serif text-xl font-bold text-primary outline-none hover:border-border focus:border-accent" />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -59,10 +59,10 @@ function Page() {
                   onRename={(l) => updT(s.id, x.id, { label: l })}
                   onRemove={() => upd(s.id, (y) => ({ ...y, timers: y.timers.filter((z) => z.id !== x.id) }))} />
               ))}
-              <button onClick={() => upd(s.id, (y) => ({ ...y, timers: [...y.timers, t(`Timer ${y.timers.length + 1}`, 5)] }))}
-                className="flex min-h-40 flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed text-sm text-muted-foreground hover:border-accent hover:text-primary">
+              <Button variant="ghost" onClick={() => upd(s.id, (y) => ({ ...y, timers: [...y.timers, t(`Timer ${y.timers.length + 1}`, 5)] }))}
+                className="h-auto min-h-40 flex-col rounded-lg border-2 border-dashed text-muted-foreground hover:border-accent hover:text-primary">
                 <Plus className="h-6 w-6" /> Adicionar timer
-              </button>
+              </Button>
             </div>
           </section>
         ))}

@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Timer presets live in the browser-safe alarm module with deterministic IDs, so defaults can be tested without rendering routes and remain stable during hydration.

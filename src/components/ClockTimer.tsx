@@ -1,6 +1,7 @@
 import { Minus, Settings2 } from "lucide-react";
 import { useState } from "react";
 import { FlashBanner } from "@/components/AppShell";
+import { Button } from "@/components/ui/button";
 import { useAlarmTimer } from "@/hooks/use-alarm-timer";
 import { fmt, playSound, SOUNDS, type TimerCfg } from "@/lib/alarm";
 
@@ -18,19 +19,19 @@ export function ClockTimer({ label, cfg, onChange, onRename, onRemove }: Props) 
   const R = 88, C = 2 * Math.PI * R;
 
   return (
-    <div className="relative flex flex-col items-center rounded-xl border bg-card p-5 shadow-sm">
+    <div className="relative flex min-w-0 flex-col items-center rounded-lg border bg-card p-5 shadow-sm">
       {t.flash && <FlashBanner text={`Tempo esgotado: ${label}`} />}
       {onRemove && (
-        <button onClick={onRemove} aria-label="Remover timer" className="absolute right-2 top-2 rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-destructive">
+        <Button variant="ghost" size="icon" onClick={onRemove} aria-label="Remover timer" title="Remover timer" className="absolute right-1 top-1 h-7 w-7 text-muted-foreground hover:text-destructive">
           <Minus className="h-4 w-4" />
-        </button>
+        </Button>
       )}
       {onRename ? (
-        <input value={label} onChange={(e) => onRename(e.target.value)} className="mb-3 w-full bg-transparent text-center font-serif text-base font-bold text-primary outline-none focus:underline" />
+        <input aria-label="Nome do timer" value={label} onChange={(e) => onRename(e.target.value)} className="mb-3 w-full px-4 bg-transparent text-center font-serif text-base font-bold text-primary outline-none focus:underline" />
       ) : (
         <p className="mb-3 font-serif text-base font-bold text-primary">{label}</p>
       )}
-      <div className={`relative h-52 w-52 ${t.ringing ? "animate-panic" : ""}`}>
+      <div className={`relative aspect-square w-full max-w-52 ${t.ringing ? "animate-panic" : ""}`}>
         <svg viewBox="0 0 200 200" className="h-full w-full -rotate-90">
           <circle cx="100" cy="100" r="98" className="fill-background stroke-border" strokeWidth="2" />
           {Array.from({ length: 60 }).map((_, i) => {
@@ -48,14 +49,14 @@ export function ClockTimer({ label, cfg, onChange, onRename, onRemove }: Props) 
       </div>
       <div className="mt-4 flex flex-wrap justify-center gap-2">
         {t.running ? (
-          <button onClick={t.stop} className="rounded-md border px-5 py-2 text-sm font-semibold hover:bg-muted">Parar</button>
+          <Button variant="outline" onClick={t.stop}>Parar</Button>
         ) : (
-          <button onClick={t.start} className="rounded-md bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">{t.done ? "Reiniciar" : "Iniciar"}</button>
+          <Button onClick={t.start}>{t.done ? "Reiniciar" : "Iniciar"}</Button>
         )}
-        {t.ringing && <button onClick={t.dismiss} className="animate-panic rounded-md bg-destructive px-4 py-2 text-sm font-semibold text-destructive-foreground">Dispensar</button>}
-        <button onClick={() => setEdit(!edit)} aria-label="Configurar" className={`rounded-md border px-2.5 py-2 hover:bg-muted ${edit ? "bg-secondary" : ""}`}>
+        {t.ringing && <Button variant="destructive" onClick={t.dismiss} className="animate-panic">Dispensar</Button>}
+        <Button variant="outline" size="icon" onClick={() => setEdit(!edit)} aria-label="Configurar" title="Configurar timer" aria-expanded={edit} className={edit ? "bg-secondary" : ""}>
           <Settings2 className="h-4 w-4" />
-        </button>
+        </Button>
       </div>
       {edit && (
         <div className="mt-4 w-full space-y-2 border-t pt-3 text-sm">
@@ -69,7 +70,7 @@ export function ClockTimer({ label, cfg, onChange, onRename, onRemove }: Props) 
             <select value={cfg.sound} onChange={(e) => onChange({ ...cfg, sound: e.target.value })} className="w-full rounded-md border bg-background px-2 py-1">
               {Object.entries(SOUNDS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
             </select>
-            <button type="button" onClick={() => playSound(cfg.sound)} className="rounded-md border px-2 hover:bg-muted">Ouvir</button>
+             <Button variant="outline" size="sm" type="button" onClick={() => playSound(cfg.sound)} className="px-2">Ouvir</Button>
           </div>
           <select value={cfg.repeat ? "1" : "0"} onChange={(e) => onChange({ ...cfg, repeat: e.target.value === "1" })} className="w-full rounded-md border bg-background px-2 py-1">
             <option value="0">Tocar apenas uma vez</option>

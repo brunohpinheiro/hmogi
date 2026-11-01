@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { ClockTimer } from "@/components/ClockTimer";
-import { readCookie, writeCookie, type TimerCfg } from "@/lib/alarm";
+import { RAPID_DEFAULTS, readCookie, writeCookie, type TimerCfg } from "@/lib/alarm";
 
 export const Route = createFileRoute("/testes-rapidos")({
   head: () => ({
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/testes-rapidos")({
   component: Page,
 });
 
-const DEFAULTS: TimerCfg[] = [5, 10, 15, 60].map((m) => ({ minutes: m, sound: "bip", repeat: false }));
+const DEFAULTS = RAPID_DEFAULTS;
 const COOKIE = "panico_rapidos";
 
 function Page() {

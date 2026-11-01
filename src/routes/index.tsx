@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AppShell, FlashBanner } from "@/components/AppShell";
+import { Button } from "@/components/ui/button";
 import { useAlarmTimer } from "@/hooks/use-alarm-timer";
-import { fmt, playSound, readCookie, SOUNDS, writeCookie, type TimerCfg } from "@/lib/alarm";
+import { fmt, PANIC_DEFAULT, playSound, readCookie, SOUNDS, writeCookie, type TimerCfg } from "@/lib/alarm";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -18,7 +19,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const DEFAULTS: TimerCfg = { minutes: 20, sound: "bip", repeat: false };
+const DEFAULTS = PANIC_DEFAULT;
 const COOKIE = "panico_cfg";
 
 function Index() {
@@ -38,7 +39,7 @@ function Index() {
           <p className="text-sm font-semibold uppercase tracking-[0.3em] text-muted-foreground">
             {t.running ? "Próximo alerta em" : "Timer parado"}
           </p>
-          <p className={`my-6 font-timer text-[5.5rem] font-bold leading-none tabular-nums tracking-tight text-primary sm:text-[10rem] ${t.ringing ? "animate-panic" : ""}`}>
+          <p className={`my-6 font-timer text-7xl font-bold leading-none tabular-nums text-primary sm:text-[10rem] ${t.ringing ? "animate-panic" : ""}`}>
             {fmt(t.remaining)}
           </p>
           <div className="mx-auto mb-10 h-3 max-w-lg overflow-hidden rounded-full bg-secondary">
@@ -46,12 +47,12 @@ function Index() {
           </div>
           <div className="flex flex-wrap justify-center gap-3">
             {!t.running ? (
-              <button onClick={t.start} className="rounded-md bg-primary px-12 py-4 text-lg font-semibold text-primary-foreground shadow-lg hover:opacity-90">Iniciar</button>
+              <Button onClick={t.start} className="h-auto px-12 py-4 text-lg font-semibold">Iniciar</Button>
             ) : (
-              <button onClick={t.stop} className="rounded-md border-2 px-12 py-4 text-lg font-semibold text-foreground hover:bg-muted">Parar</button>
+              <Button variant="outline" onClick={t.stop} className="h-auto border-2 px-12 py-4 text-lg font-semibold">Parar</Button>
             )}
             {t.ringing && (
-              <button onClick={t.dismiss} className="animate-panic rounded-md bg-destructive px-10 py-4 text-lg font-semibold text-destructive-foreground">Dispensar alarme</button>
+              <Button variant="destructive" onClick={t.dismiss} className="h-auto animate-panic px-6 py-4 text-lg font-semibold sm:px-10">Dispensar alarme</Button>
             )}
           </div>
         </section>
@@ -64,16 +65,16 @@ function Index() {
                 onChange={(e) => setS({ ...s, minutes: Math.max(1, Number(e.target.value) || 1) })}
                 className="mt-1 block w-20 rounded-md border bg-background px-2 py-1 text-sm disabled:opacity-60" />
             </label>
-            <label className="block flex-1">
+            <label className="block min-w-40 flex-1">
               <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Som</span>
               <div className="mt-1 flex gap-1.5">
                 <select value={s.sound} onChange={(e) => setS({ ...s, sound: e.target.value })} className="w-full rounded-md border bg-background px-2 py-1 text-sm">
                   {Object.entries(SOUNDS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
                 </select>
-                <button type="button" onClick={() => playSound(s.sound)} className="rounded-md border px-2 text-sm hover:bg-muted">Ouvir</button>
+                 <Button variant="outline" size="sm" type="button" onClick={() => playSound(s.sound)} className="h-auto px-2">Ouvir</Button>
               </div>
             </label>
-            <label className="block flex-1">
+            <label className="block min-w-48 flex-1">
               <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Alarme</span>
               <select value={s.repeat ? "1" : "0"} onChange={(e) => setS({ ...s, repeat: e.target.value === "1" })} className="mt-1 block w-full rounded-md border bg-background px-2 py-1 text-sm">
                 <option value="0">Tocar apenas uma vez</option>

@@ -133,3 +133,7 @@
 @utility animate-panic {
   animation: panic-pulse 0.9s ease-in-out infinite;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-panic { animation: none; }
+}
