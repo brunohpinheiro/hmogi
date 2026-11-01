@@ -9,6 +9,7 @@ export function useAlarmTimer(cfg: TimerCfg & { autoRestart?: boolean; message: 
   const [flash, setFlash] = useState(false);
   const [done, setDone] = useState(false);
   const loop = useRef<number | null>(null);
+  const flashTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const dismiss = useCallback(() => {
     if (loop.current) clearInterval(loop.current);
@@ -16,7 +17,9 @@ export function useAlarmTimer(cfg: TimerCfg & { autoRestart?: boolean; message: 
   }, []);
 
   const fire = useCallback(() => {
-    setFlash(true); setTimeout(() => setFlash(false), 8000);
+    setFlash(true);
+    if (flashTimeout.current !== null) clearTimeout(flashTimeout.current);
+    flashTimeout.current = setTimeout(() => setFlash(false), 8000);
     notify(message, repeat);
     const d = playSound(sound);
     if (repeat) {
@@ -38,13 +41,16 @@ export function useAlarmTimer(cfg: TimerCfg & { autoRestart?: boolean; message: 
     return () => clearInterval(id);
   }, [endAt, fire]);
 
-  useEffect(() => () => { if (loop.current) clearInterval(loop.current); }, []);
+  useEffect(() => () => {
+    if (loop.current !== null) clearInterval(loop.current);
+    if (flashTimeout.current !== null) clearTimeout(flashTimeout.current);
+  }, []);
 
   const start = () => {
-    ensureAudio(); askNotify(); setDone(false);
+    dismiss(); ensureAudio(); askNotify(); setDone(false);
     setEndAt(Date.now() + minutes * 60000); setNow(Date.now());
   };
-  const stop = () => { setEndAt(null); setDone(false); dismiss(); };
+  const stop = () => { setEndAt(null); setDone(false); setFlash(false); dismiss(); };
 
   const total = minutes * 60000;
   const remaining = endAt ? endAt - now : done ? 0 : total;
