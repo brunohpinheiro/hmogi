@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { ClockTimer } from "@/components/ClockTimer";
-import { readCookie, writeCookie, type TimerCfg } from "@/lib/alarm";
+import { RAPID_DEFAULTS, readCookie, writeCookie, type TimerCfg } from "@/lib/alarm";
 
 export const Route = createFileRoute("/testes-rapidos")({
   head: () => ({
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/testes-rapidos")({
   component: Page,
 });
 
-const DEFAULTS: TimerCfg[] = [5, 10, 15, 60].map((m) => ({ minutes: m, sound: "bip", repeat: false }));
+const DEFAULTS = RAPID_DEFAULTS;
 const COOKIE = "panico_rapidos";
 
 function Page() {
@@ -28,7 +28,7 @@ function Page() {
   useEffect(() => { if (loaded) writeCookie(COOKIE, list); }, [list, loaded]);
 
   return (
-    <AppShell subtitle="Testes rápidos">
+    <AppShell>
       <main className="mx-auto grid max-w-5xl gap-5 px-6 py-8 sm:grid-cols-2 lg:grid-cols-4">
         {list.map((c, i) => (
           <ClockTimer key={i} label={`Timer ${i + 1}`} cfg={c} onChange={(n) => setList(list.map((x, j) => (j === i ? n : x)))} />

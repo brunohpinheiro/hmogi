@@ -1,5 +1,12 @@
 export type TimerCfg = { minutes: number; sound: string; repeat: boolean };
 
+export const PANIC_DEFAULT: TimerCfg = { minutes: 20, sound: "bip", repeat: false };
+export const RAPID_DEFAULTS: TimerCfg[] = [5, 10, 15, 60].map((minutes) => ({ minutes, sound: "bip", repeat: false }));
+export const STAIN_DEFAULTS = [{ id: "leishman", name: "Leishman", timers: [
+  { id: "leishman-corante", label: "Corante", minutes: 3, sound: "bip", repeat: false },
+  { id: "leishman-tampao", label: "Tampão", minutes: 5, sound: "bip", repeat: false },
+] }];
+
 export const SOUNDS: Record<string, { label: string; notes: [number, number][]; type: OscillatorType }> = {
   bip: { label: "Bipe hospitalar", type: "sine", notes: [[880, 0.15], [0, 0.1], [880, 0.15], [0, 0.1], [880, 0.15]] },
   sirene: { label: "Sirene", type: "sawtooth", notes: [[600, 0.3], [900, 0.3], [600, 0.3], [900, 0.3]] },
@@ -23,7 +30,8 @@ export function ensureAudio() {
 
 export function playSound(key: string) {
   const c = ensureAudio();
-  const def = SOUNDS[key] ?? SOUNDS["bip"]!;
+  const def = SOUNDS[key] ?? SOUNDS["bip"];
+  if (!def) return 0;
   let t = c.currentTime + 0.02;
   for (const [f, d] of def.notes) {
     if (f > 0) {

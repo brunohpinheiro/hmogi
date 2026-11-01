@@ -66,6 +66,7 @@
   --font-sans: "Manrope", system-ui, sans-serif;
   --font-serif: "Fraunces", Georgia, serif;
   --font-timer: "IBM Plex Serif", Georgia, serif;
+  --font-panic-timer: "Roboto Condensed", "Arial Narrow", sans-serif;
   --background: oklch(0.975 0.005 240);
   --foreground: oklch(0.28 0.06 255);
   --card: oklch(1 0 0);
@@ -113,6 +114,7 @@
   --font-sans: var(--font-sans);
   --font-serif: var(--font-serif);
   --font-timer: var(--font-timer);
+  --font-panic-timer: var(--font-panic-timer);
 }
 
 @layer base {
@@ -132,4 +134,8 @@
 }
 @utility animate-panic {
   animation: panic-pulse 0.9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-panic { animation: none; }
 }
