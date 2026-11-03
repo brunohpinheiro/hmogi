@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { ClockTimer } from "@/components/ClockTimer";
 import { Button } from "@/components/ui/button";
+import { remove as removeTimer } from "@/lib/timer-store";
 import { readCookie, STAIN_DEFAULTS, uid, writeCookie, type TimerCfg } from "@/lib/alarm";
 
 export const Route = createFileRoute("/corantes")({
@@ -46,18 +47,18 @@ function Page() {
         {secs.length === 0 && <p className="text-center text-sm text-muted-foreground">Nenhuma seção. Adicione uma acima.</p>}
         {secs.map((s) => (
           <section key={s.id} className="relative border-t pt-5">
-            <Button variant="outline" size="icon" onClick={() => { if (confirm(`Excluir a seção "${s.name}"?`)) setSecs(secs.filter((x) => x.id !== s.id)); }}
+            <Button variant="outline" size="icon" onClick={() => { if (confirm(`Excluir a seção "${s.name}"?`)) { s.timers.forEach((x) => removeTimer(x.id)); setSecs(secs.filter((x) => x.id !== s.id)); } }}
               aria-label="Excluir seção" title="Excluir seção" className="absolute right-0 top-3 text-muted-foreground hover:text-destructive">
               <Minus className="h-4 w-4" />
             </Button>
             <input value={s.name} onChange={(e) => upd(s.id, (x) => ({ ...x, name: e.target.value }))} aria-label="Nome da seção"
-              className="mb-4 mr-12 w-[calc(100%-3rem)] border-b border-transparent bg-transparent font-serif text-xl font-bold text-primary outline-none hover:border-border focus:border-accent" />
+              className="mb-4 mr-12 w-[calc(100%-3rem)] border-b border-transparent bg-transparent text-xl font-bold text-primary outline-none hover:border-border focus:border-accent" />
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {s.timers.map((x) => (
-                <ClockTimer key={x.id} label={x.label} cfg={x}
+                <ClockTimer key={x.id} id={x.id} page="/corantes" label={x.label} cfg={x}
                   onChange={(c) => updT(s.id, x.id, c)}
                   onRename={(l) => updT(s.id, x.id, { label: l })}
-                  onRemove={() => upd(s.id, (y) => ({ ...y, timers: y.timers.filter((z) => z.id !== x.id) }))} />
+                  onRemove={() => { removeTimer(x.id); upd(s.id, (y) => ({ ...y, timers: y.timers.filter((z) => z.id !== x.id) })); }} />
               ))}
               <Button variant="ghost" onClick={() => upd(s.id, (y) => ({ ...y, timers: [...y.timers, t(`Timer ${y.timers.length + 1}`, 5)] }))}
                 className="h-auto min-h-40 flex-col rounded-lg border-2 border-dashed text-muted-foreground hover:border-accent hover:text-primary">
