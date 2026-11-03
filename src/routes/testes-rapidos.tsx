@@ -1,16 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Plus, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
-import { ClockTimer } from "@/components/ClockTimer";
-import { RAPID_DEFAULTS, readCookie, writeCookie, type TimerCfg } from "@/lib/alarm";
+import { ClockTimer, SoundPicker } from "@/components/ClockTimer";
+import { Button } from "@/components/ui/button";
+import { QUICK_DEFAULTS, readCookie, uid, writeCookie, type QuickPreset } from "@/lib/alarm";
+import { remove, removePage, spawnQuick, update, useTimers } from "@/lib/timer-store";
 
 export const Route = createFileRoute("/testes-rapidos")({
   head: () => ({
     meta: [
       { title: "Testes rápidos — Hospital Ipiranga" },
-      { name: "description", content: "Timers padronizados de 5, 10, 15 e 60 minutos para testes rápidos." },
+      { name: "description", content: "Botões rápidos configuráveis que iniciam timers para testes rápidos." },
       { property: "og:title", content: "Testes rápidos — Hospital Ipiranga" },
-      { property: "og:description", content: "Timers padronizados de 5, 10, 15 e 60 minutos para testes rápidos." },
+      { property: "og:description", content: "Botões rápidos configuráveis que iniciam timers para testes rápidos." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -18,21 +21,83 @@ export const Route = createFileRoute("/testes-rapidos")({
   component: Page,
 });
 
-const DEFAULTS = RAPID_DEFAULTS;
-const COOKIE = "panico_rapidos";
+const PAGE = "/testes-rapidos";
+const COOKIE = "panico_botoes_rapidos";
 
 function Page() {
-  const [list, setList] = useState<TimerCfg[]>(DEFAULTS);
+  const [presets, setPresets] = useState<QuickPreset[]>(QUICK_DEFAULTS);
   const [loaded, setLoaded] = useState(false);
-  useEffect(() => { setList(readCookie(COOKIE, DEFAULTS)); setLoaded(true); }, []);
-  useEffect(() => { if (loaded) writeCookie(COOKIE, list); }, [list, loaded]);
+  const [form, setForm] = useState({ label: "", minutes: 5, sound: "bip", repeat: false });
+  const [editing, setEditing] = useState(false);
+  useEffect(() => { setPresets(readCookie(COOKIE, QUICK_DEFAULTS)); setLoaded(true); }, []);
+  useEffect(() => { if (loaded) writeCookie(COOKIE, presets); }, [presets, loaded]);
+  const s = useTimers();
+  const timers = Object.values(s.timers).filter((e) => e.page === PAGE);
+
+  const addPreset = () => {
+    const minutes = Math.max(0.5, form.minutes || 1);
+    setPresets([...presets, { id: uid(), label: form.label.trim() || `${minutes} min`, minutes, sound: form.sound, repeat: form.repeat }]);
+    setForm({ ...form, label: "" });
+  };
 
   return (
     <AppShell>
-      <main className="mx-auto grid max-w-5xl gap-5 px-6 py-8 sm:grid-cols-2 lg:grid-cols-4">
-        {list.map((c, i) => (
-          <ClockTimer key={i} label={`Timer ${i + 1}`} cfg={c} onChange={(n) => setList(list.map((x, j) => (j === i ? n : x)))} />
-        ))}
+      <main className="mx-auto max-w-5xl space-y-6 px-6 py-8">
+        <section className="rounded-lg border bg-card p-4 shadow-sm">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Botões rápidos</h2>
+            <Button variant="ghost" size="sm" onClick={() => setEditing(!editing)} aria-expanded={editing}>{editing ? "Concluir" : "Configurar botões"}</Button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {presets.length === 0 && <p className="text-sm text-muted-foreground">Nenhum botão. Use “Configurar botões” para criar.</p>}
+            {presets.map((p) => (
+              <div key={p.id} className="flex items-center">
+                <Button onClick={() => spawnQuick(p, PAGE)} className={editing ? "rounded-r-none" : ""}>{p.label}</Button>
+                {editing && (
+                  <Button variant="outline" size="icon" className="rounded-l-none" aria-label={`Remover botão ${p.label}`} onClick={() => setPresets(presets.filter((x) => x.id !== p.id))}>
+                    <X className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+            ))}
+          </div>
+          {editing && (
+            <form onSubmit={(e) => { e.preventDefault(); addPreset(); }} className="mt-4 flex flex-wrap items-end gap-3 border-t pt-4 text-sm">
+              <label className="block">
+                <span className="text-[10px] uppercase tracking-wide text-muted-foreground">Nome</span>
+                <input value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} placeholder="Ex.: Dengue" className="mt-1 block w-36 rounded-md border bg-background px-2 py-1" />
+              </label>
+              <label className="block">
+                <span className="text-[10px] uppercase tracking-wide text-muted-foreground">Minutos</span>
+                <input type="number" min={0.5} step={0.5} max={720} value={form.minutes} onChange={(e) => setForm({ ...form, minutes: Number(e.target.value) })} className="mt-1 block w-20 rounded-md border bg-background px-2 py-1" />
+              </label>
+              <div className="min-w-44 flex-1">
+                <span className="text-[10px] uppercase tracking-wide text-muted-foreground">Som</span>
+                <div className="mt-1"><SoundPicker value={form.sound} onChange={(sound) => setForm({ ...form, sound })} /></div>
+              </div>
+              <select aria-label="Alarme" value={form.repeat ? "1" : "0"} onChange={(e) => setForm({ ...form, repeat: e.target.value === "1" })} className="rounded-md border bg-background px-2 py-1">
+                <option value="0">Tocar apenas uma vez</option>
+                <option value="1">Tocar até ser dispensado</option>
+              </select>
+              <Button type="submit"><Plus className="h-4 w-4" /> Adicionar botão</Button>
+            </form>
+          )}
+        </section>
+
+        <div className="flex items-center justify-between">
+          <p className="text-sm text-muted-foreground">{timers.length ? `${timers.length} timer(s)` : "Clique em um botão rápido para iniciar um timer."}</p>
+          {timers.length > 0 && (
+            <Button variant="outline" onClick={() => { if (confirm("Remover todos os timers?")) removePage(PAGE); }}>
+              <Trash2 className="h-4 w-4" /> Remover todos
+            </Button>
+          )}
+        </div>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {timers.map((e) => (
+            <ClockTimer key={e.id} id={e.id} page={PAGE} label={e.label} cfg={e}
+              onChange={(c) => update(e.id, c)} onRename={(label) => update(e.id, { label })} onRemove={() => remove(e.id)} />
+          ))}
+        </div>
       </main>
     </AppShell>
   );
