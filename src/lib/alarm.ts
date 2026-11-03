@@ -1,7 +1,16 @@
 export type TimerCfg = { minutes: number; sound: string; repeat: boolean };
 
 export const PANIC_DEFAULT: TimerCfg = { minutes: 20, sound: "bip", repeat: false };
-export const RAPID_DEFAULTS: TimerCfg[] = [5, 10, 15, 60].map((minutes) => ({ minutes, sound: "bip", repeat: false }));
+export type QuickPreset = TimerCfg & { id: string; label: string };
+export const QUICK_DEFAULTS: QuickPreset[] = [5, 10, 15, 60].map((minutes) => ({ id: `q${minutes}`, label: `${minutes} min`, minutes, sound: "bip", repeat: false }));
+export const isNightHour = (d: Date) => d.getHours() >= 19 || d.getHours() < 6;
+export function calc(a: number, op: string, b: number): number | null {
+  if (op === "+") return a + b;
+  if (op === "-") return a - b;
+  if (op === "×") return a * b;
+  if (op === "÷") return b === 0 ? null : a / b;
+  return null;
+}
 export const STAIN_DEFAULTS = [{ id: "leishman", name: "Leishman", timers: [
   { id: "leishman-corante", label: "Corante", minutes: 3, sound: "bip", repeat: false },
   { id: "leishman-tampao", label: "Tampão", minutes: 5, sound: "bip", repeat: false },
@@ -12,6 +21,12 @@ export const SOUNDS: Record<string, { label: string; notes: [number, number][]; 
   sirene: { label: "Sirene", type: "sawtooth", notes: [[600, 0.3], [900, 0.3], [600, 0.3], [900, 0.3]] },
   campainha: { label: "Campainha", type: "triangle", notes: [[1046, 0.25], [784, 0.4]] },
   carrilhao: { label: "Carrilhão", type: "sine", notes: [[659, 0.3], [523, 0.3], [587, 0.3], [392, 0.6]] },
+  pulso: { label: "Pulso grave", type: "sine", notes: [[440, 0.2], [0, 0.15], [440, 0.2], [0, 0.15], [440, 0.2]] },
+  telefone: { label: "Telefone", type: "square", notes: [[480, 0.05], [620, 0.05], [480, 0.05], [620, 0.05], [480, 0.05], [620, 0.05], [0, 0.2], [480, 0.05], [620, 0.05], [480, 0.05], [620, 0.05]] },
+  ascendente: { label: "Escala ascendente", type: "triangle", notes: [[523, 0.15], [659, 0.15], [784, 0.15], [1046, 0.3]] },
+  suave: { label: "Toque suave", type: "sine", notes: [[392, 0.5], [523, 0.7]] },
+  sonar: { label: "Sonar", type: "sine", notes: [[1400, 0.4], [0, 0.4], [1400, 0.4]] },
+  alarme: { label: "Alarme digital", type: "square", notes: [[2000, 0.1], [0, 0.1], [2000, 0.1], [0, 0.1], [2000, 0.1], [0, 0.3], [2000, 0.1], [0, 0.1], [2000, 0.1]] },
   urgente: { label: "Alerta urgente", type: "square", notes: [[1200, 0.08], [0, 0.05], [1200, 0.08], [0, 0.05], [1200, 0.08], [0, 0.05], [1200, 0.08]] },
 };
 
@@ -70,4 +85,4 @@ export function fmt(ms: number) {
   return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
 }
 
-export const uid = () => Math.random().toString(36).slice(2, 9);
+export const uid = () => `t_${Math.random().toString(36).slice(2, 9)}`;
