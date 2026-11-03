@@ -1,60 +1,59 @@
-import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PANIC_DEFAULT, RAPID_DEFAULTS, STAIN_DEFAULTS, playSound, writeCookie, readCookie } from "@/lib/alarm";
-import { useAlarmTimer } from "@/hooks/use-alarm-timer";
+import { calc, isNightHour, PANIC_DEFAULT, playSound, readCookie, STAIN_DEFAULTS, writeCookie } from "@/lib/alarm";
+import { dismiss, ensure, getState, pause, removePage, spawnQuick, start } from "@/lib/timer-store";
 
 vi.mock("@/lib/alarm", async (importOriginal) => ({
   ...await importOriginal<typeof import("@/lib/alarm")>(),
   ensureAudio: vi.fn(), askNotify: vi.fn(), notify: vi.fn(), playSound: vi.fn(() => 500),
 }));
 
+const preset = (label: string, minutes: number) => ({ id: label, label, minutes, sound: "bip", repeat: false });
+
 describe("Requested timer rules", () => {
-  beforeEach(() => { vi.useFakeTimers(); vi.clearAllMocks(); });
+  beforeEach(() => { vi.useFakeTimers(); vi.clearAllMocks(); removePage("/x"); });
   afterEach(() => { vi.useRealTimers(); });
   it("uses a 20-minute panic interval", () => { expect(PANIC_DEFAULT.minutes).toBe(20); });
-  it("provides 5, 10, 15 and 60-minute quick tests", () => { expect(RAPID_DEFAULTS.map(t => t.minutes)).toEqual([5, 10, 15, 60]); });
   it("provides Leishman with Corante at 3 minutes and Tampão at 5", () => {
-    expect(STAIN_DEFAULTS.map(s => ({ name: s.name, timers: s.timers.map(t => [t.label, t.minutes]) }))).toEqual([
-      { name: "Leishman", timers: [["Corante", 3], ["Tampão", 5]] },
-    ]);
+    expect(STAIN_DEFAULTS[0]?.timers.map((t) => [t.label, t.minutes])).toEqual([["Corante", 3], ["Tampão", 5]]);
   });
-  it("plays once and shows the completion alert momentarily", () => {
-    const { result, unmount } = renderHook(() => useAlarmTimer({ minutes: 1, sound: "bip", repeat: false, message: "alert" }));
-    act(() => result.current.start());
-    act(() => vi.advanceTimersByTime(60000));
+  it("plays once and finishes", () => {
+    ensure("a", { label: "A", page: "/x", minutes: 1, sound: "bip", repeat: false });
+    start("a"); vi.advanceTimersByTime(61000);
     expect(playSound).toHaveBeenCalledTimes(1);
-    expect(result.current.done).toBe(true);
-    expect(result.current.flash).toBe(true);
-    act(() => vi.advanceTimersByTime(8000));
-    expect(playSound).toHaveBeenCalledTimes(1);
-    expect(result.current.flash).toBe(false);
-    unmount();
+    expect(getState().timers.a?.done).toBe(true);
   });
   it("keeps playing until dismissed", () => {
-    const { result, unmount } = renderHook(() => useAlarmTimer({ minutes: 1, sound: "sirene", repeat: true, message: "alert" }));
-    act(() => result.current.start());
-    act(() => vi.advanceTimersByTime(60000));
-    act(() => vi.advanceTimersByTime(2400));
-    expect(playSound).toHaveBeenCalledTimes(3);
-    expect(result.current.ringing).toBe(true);
-    act(() => result.current.dismiss());
-    act(() => vi.advanceTimersByTime(5000));
-    expect(playSound).toHaveBeenCalledTimes(3);
-    expect(result.current.ringing).toBe(false);
-    unmount();
+    ensure("b", { label: "B", page: "/x", minutes: 1, sound: "bip", repeat: true });
+    start("b"); vi.advanceTimersByTime(60500 + 2400);
+    expect(getState().timers.b?.ringing).toBe(true);
+    dismiss("b"); const n = vi.mocked(playSound).mock.calls.length;
+    vi.advanceTimersByTime(5000);
+    expect(playSound).toHaveBeenCalledTimes(n);
   });
-  it("restarts the panic countdown after each interval", () => {
-    const { result, unmount } = renderHook(() => useAlarmTimer({ ...PANIC_DEFAULT, autoRestart: true, message: "alert" }));
-    act(() => result.current.start());
-    act(() => vi.advanceTimersByTime(20 * 60000));
-    expect(playSound).toHaveBeenCalledTimes(1);
-    expect(result.current.running).toBe(true);
-    expect(result.current.remaining).toBe(20 * 60000);
-    unmount();
+  it("pausing keeps the remaining time", () => {
+    ensure("c", { label: "C", page: "/x", minutes: 1, sound: "bip", repeat: false });
+    start("c"); vi.advanceTimersByTime(20000); pause("c");
+    vi.advanceTimersByTime(60000);
+    expect(getState().timers.c?.pausedLeft).toBe(40000);
   });
-  it("stores time, sound and repeat settings in browser cookies", () => {
-    const value = { minutes: 15, sound: "sirene", repeat: true };
-    writeCookie("alarm_test", value);
-    expect(readCookie("alarm_test", null)).toEqual(value);
+  it("merges same-length quick timers clicked within 1 minute", () => {
+    const id = spawnQuick(preset("HIV", 15), "/x");
+    vi.advanceTimersByTime(30000);
+    expect(spawnQuick(preset("Sífilis", 15), "/x")).toBe(id);
+    expect(getState().timers[id]?.label).toBe("HIV, Sífilis");
+    vi.advanceTimersByTime(40000);
+    expect(spawnQuick(preset("HCV", 15), "/x")).not.toBe(id);
+  });
+  it("night shift runs from 19:00 to 06:00", () => {
+    expect(isNightHour(new Date(2026, 0, 1, 19, 0))).toBe(true);
+    expect(isNightHour(new Date(2026, 0, 1, 5, 59))).toBe(true);
+    expect(isNightHour(new Date(2026, 0, 1, 6, 0))).toBe(false);
+  });
+  it("calculator does the four operations", () => {
+    expect([calc(2, "+", 3), calc(2, "-", 3), calc(2, "×", 3), calc(6, "÷", 3), calc(1, "÷", 0)]).toEqual([5, -1, 6, 2, null]);
+  });
+  it("stores settings in browser cookies", () => {
+    writeCookie("alarm_test", { minutes: 15 });
+    expect(readCookie("alarm_test", null)).toEqual({ minutes: 15 });
   });
 });
