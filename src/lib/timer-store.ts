@@ -7,7 +7,7 @@ export type Entry = TimerCfg & {
   endAt: number | null; pausedLeft: number | null; startedAt: number | null; done: boolean; ringing: boolean;
 };
 type State = { now: number; timers: Record<string, Entry>; flash: string | null };
-export type Init = Pick<Entry, "label" | "page" | "minutes" | "sound" | "repeat"> & { autoRestart?: boolean; message?: string };
+export type Init = Pick<Entry, "label" | "page" | "minutes" | "sound" | "repeat"> & { autoDelete?: boolean; autoRestart?: boolean; message?: string };
 
 let state: State = { now: Date.now(), timers: {}, flash: null };
 const SERVER: State = { now: 0, timers: {}, flash: null };
@@ -41,6 +41,7 @@ function fire(e: Entry, now: number) {
   const d = playSound(e.sound);
   let ringing = false;
   if (e.repeat) { stopLoop(e.id); ringing = true; loops.set(e.id, window.setInterval(() => playSound(e.sound), d + 700)); }
+  if (e.autoDelete && !e.repeat && !e.autoRestart) { remove(e.id); return; }
   if (e.autoRestart) patch(e.id, { endAt: now + e.minutes * 60000, startedAt: now, ringing });
   else patch(e.id, { endAt: null, pausedLeft: null, done: true, ringing });
 }
@@ -84,13 +85,22 @@ export function resume(id: string) {
   patch(id, { endAt: now + e.pausedLeft, pausedLeft: null });
   set({ now }); ensureTick();
 }
-export function dismiss(id: string) { stopLoop(id); patch(id, { ringing: false }); }
+/** Dismiss returns the timer to its original waiting state (full time, not started), or deletes it when configured. */
+export function dismiss(id: string) {
+  stopLoop(id);
+  const e = state.timers[id]; if (!e) return;
+  if (e.autoDelete) { remove(id); return; }
+  patch(id, { endAt: null, pausedLeft: null, startedAt: null, done: false, ringing: false });
+}
 export function stop(id: string) { stopLoop(id); patch(id, { endAt: null, pausedLeft: null, startedAt: null, done: false, ringing: false }); }
 export function remove(id: string) {
   stopLoop(id);
   const { [id]: _, ...rest } = state.timers;
   set({ timers: rest });
+  removeSubs.forEach((f) => f(id));
 }
+const removeSubs = new Set<(id: string) => void>();
+export const onRemove = (f: (id: string) => void) => { removeSubs.add(f); return () => { removeSubs.delete(f); }; };
 export function removePage(page: string) { Object.values(state.timers).filter((e) => e.page === page).forEach((e) => remove(e.id)); }
 
 /** Quick button click: joins a same-length timer started at most 1 minute ago, otherwise starts a new one. */
@@ -108,7 +118,7 @@ export const useTimers = () => useSyncExternalStore(subscribe, getState, () => S
 
 export function useTimer(id: string, init: Init) {
   const s = useTimers();
-  useEffect(() => { ensure(id, init); }, [id, init.label, init.page, init.minutes, init.sound, init.repeat, init.autoRestart, init.message]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { ensure(id, init); }, [id, init.label, init.page, init.minutes, init.sound, init.repeat, init.autoRestart, init.message, init.autoDelete]); // eslint-disable-line react-hooks/exhaustive-deps
   const e: Entry = s.timers[id] ?? { ...init, id, endAt: null, pausedLeft: null, startedAt: null, done: false, ringing: false };
   const total = e.minutes * 60000, remaining = remainingOf(e, s.now || Date.now());
   return {
