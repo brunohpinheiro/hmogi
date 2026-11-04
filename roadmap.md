@@ -11,3 +11,5 @@
 - [ ] Tela de tarefas
 - [ ] Tela de calculadora
 - [ ] Favicon de hospital
+- [x] Título Núcleo Técnico Hospitalar; teclado e calculadora maior; dispensar volta ao início; auto-excluir; sem "total"; nome adaptável; ícones pausar/parar; risada às 00:00
+- [ ] Ramais: dados do PDF (aguardando o arquivo — não foi anexado)

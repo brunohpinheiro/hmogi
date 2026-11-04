@@ -20,12 +20,12 @@ describe("Requested timer rules", () => {
     ensure("a", { label: "A", page: "/x", minutes: 1, sound: "bip", repeat: false });
     start("a"); vi.advanceTimersByTime(61000);
     expect(playSound).toHaveBeenCalledTimes(1);
-    expect(getState().timers.a?.done).toBe(true);
+    expect(getState().timers["a"]?.done).toBe(true);
   });
   it("keeps playing until dismissed", () => {
     ensure("b", { label: "B", page: "/x", minutes: 1, sound: "bip", repeat: true });
     start("b"); vi.advanceTimersByTime(60500 + 2400);
-    expect(getState().timers.b?.ringing).toBe(true);
+    expect(getState().timers["b"]?.ringing).toBe(true);
     dismiss("b"); const n = vi.mocked(playSound).mock.calls.length;
     vi.advanceTimersByTime(5000);
     expect(playSound).toHaveBeenCalledTimes(n);
@@ -34,7 +34,7 @@ describe("Requested timer rules", () => {
     ensure("c", { label: "C", page: "/x", minutes: 1, sound: "bip", repeat: false });
     start("c"); vi.advanceTimersByTime(20000); pause("c");
     vi.advanceTimersByTime(60000);
-    expect(getState().timers.c?.pausedLeft).toBe(40000);
+    expect(getState().timers["c"]?.pausedLeft).toBe(40000);
   });
   it("merges same-length quick timers clicked within 1 minute", () => {
     const id = spawnQuick(preset("HIV", 15), "/x");
@@ -55,5 +55,26 @@ describe("Requested timer rules", () => {
   it("stores settings in browser cookies", () => {
     writeCookie("alarm_test", { minutes: 15 });
     expect(readCookie("alarm_test", null)).toEqual({ minutes: 15 });
+  });
+});
+
+describe("Dismiss and auto-delete", () => {
+  beforeEach(() => { vi.useFakeTimers(); removePage("/y"); });
+  afterEach(() => { vi.useRealTimers(); });
+  it("dismiss returns the timer to its full time without starting", () => {
+    ensure("d", { label: "D", page: "/y", minutes: 1, sound: "bip", repeat: true, autoRestart: true });
+    start("d"); vi.advanceTimersByTime(61000); dismiss("d");
+    const e = getState().timers["d"];
+    expect([e?.endAt, e?.ringing, e?.done]).toEqual([null, false, false]);
+  });
+  it("auto-delete removes the timer after dismissing", () => {
+    ensure("e", { label: "E", page: "/y", minutes: 1, sound: "bip", repeat: true, autoDelete: true });
+    start("e"); vi.advanceTimersByTime(61000); dismiss("e");
+    expect(getState().timers["e"]).toBeUndefined();
+  });
+  it("finds sectors by approximate name", async () => {
+    const { searchRamais } = await import("@/lib/ramais");
+    const list = [{ setor: "Laboratório", ramal: "1" }, { setor: "UTI Adulto", ramal: "2" }];
+    expect(searchRamais("labrt", list).map((r) => r.setor)).toEqual(["Laboratório"]);
   });
 });

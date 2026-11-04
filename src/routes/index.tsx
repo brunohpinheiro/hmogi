@@ -3,6 +3,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
+import { Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTimer } from "@/lib/timer-store";
 import { fmt, PANIC_DEFAULT, playSound, readCookie, SOUNDS, writeCookie, type TimerCfg } from "@/lib/alarm";
@@ -10,9 +11,9 @@ import { fmt, PANIC_DEFAULT, playSound, readCookie, SOUNDS, writeCookie, type Ti
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Hospital Ipiranga — Resultados pânico" },
+      { title: "Núcleo Técnico Hospitalar — Resultados pânico" },
       { name: "description", content: "Timer de alerta periódico para consultar a tela de resultados pânico." },
-      { property: "og:title", content: "Hospital Ipiranga — Resultados pânico" },
+      { property: "og:title", content: "Núcleo Técnico Hospitalar — Resultados pânico" },
       { property: "og:description", content: "Timer de alerta periódico para consultar a tela de resultados pânico." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -52,7 +53,7 @@ function Index() {
             ) : !t.running ? (
               <Button onClick={t.start} className="h-auto px-12 py-4 text-lg font-semibold">Iniciar</Button>
             ) : (
-              <Button variant="outline" onClick={t.stop} className="h-auto border-2 px-12 py-4 text-lg font-semibold">Parar</Button>
+              <Button variant="outline" onClick={t.stop} aria-label="Parar" title="Parar" className="h-auto border-2 px-12 py-4"><Square className="!h-6 !w-6" /></Button>
             )}
             {t.e.ringing && (
               <Button variant="destructive" onClick={t.dismiss} className="h-auto animate-panic px-6 py-4 text-lg font-semibold sm:px-10">Dispensar alarme</Button>

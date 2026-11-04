@@ -4,15 +4,15 @@ import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { ClockTimer } from "@/components/ClockTimer";
 import { Button } from "@/components/ui/button";
-import { remove as removeTimer } from "@/lib/timer-store";
+import { onRemove, remove as removeTimer } from "@/lib/timer-store";
 import { readCookie, STAIN_DEFAULTS, uid, writeCookie, type TimerCfg } from "@/lib/alarm";
 
 export const Route = createFileRoute("/corantes")({
   head: () => ({
     meta: [
-      { title: "Corantes — Hospital Ipiranga" },
+      { title: "Corantes — Núcleo Técnico Hospitalar" },
       { name: "description", content: "Timers de coloração organizados por seções, como Leishman." },
-      { property: "og:title", content: "Corantes — Hospital Ipiranga" },
+      { property: "og:title", content: "Corantes — Núcleo Técnico Hospitalar" },
       { property: "og:description", content: "Timers de coloração organizados por seções, como Leishman." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -32,6 +32,7 @@ function Page() {
   const [loaded, setLoaded] = useState(false);
   useEffect(() => { setSecs(readCookie(COOKIE, DEFAULTS)); setLoaded(true); }, []);
   useEffect(() => { if (loaded) writeCookie(COOKIE, secs); }, [secs, loaded]);
+  useEffect(() => onRemove((id) => setSecs((all) => all.map((s) => ({ ...s, timers: s.timers.filter((x) => x.id !== id) })))), []);
 
   const upd = (id: string, f: (s: Section) => Section) => setSecs(secs.map((s) => (s.id === id ? f(s) : s)));
   const updT = (sid: string, tid: string, p: Partial<T>) => upd(sid, (s) => ({ ...s, timers: s.timers.map((x) => (x.id === tid ? { ...x, ...p } : x)) }));

@@ -1,4 +1,4 @@
-export type TimerCfg = { minutes: number; sound: string; repeat: boolean };
+export type TimerCfg = { minutes: number; sound: string; repeat: boolean; autoDelete?: boolean };
 
 export const PANIC_DEFAULT: TimerCfg = { minutes: 20, sound: "bip", repeat: false };
 export type QuickPreset = TimerCfg & { id: string; label: string };
@@ -66,7 +66,7 @@ export function askNotify() {
 }
 export function notify(body: string, sticky: boolean) {
   if ("Notification" in window && Notification.permission === "granted") {
-    new Notification("Hospital Ipiranga", { body, requireInteraction: sticky });
+    new Notification("Núcleo Técnico Hospitalar", { body, requireInteraction: sticky });
   }
 }
 
@@ -86,3 +86,25 @@ export function fmt(ms: number) {
 }
 
 export const uid = () => `t_${Math.random().toString(36).slice(2, 9)}`;
+
+/** Synthesized creepy laugh ("ha-ha-ha" with descending pitch and vibrato). */
+export function playLaugh() {
+  const c = ensureAudio();
+  let t = c.currentTime + 0.05;
+  for (let i = 0; i < 9; i++) {
+    const f = 260 - i * 14, d = 0.22;
+    const o = c.createOscillator(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain(), bp = c.createBiquadFilter();
+    o.type = "sawtooth"; o.frequency.setValueAtTime(f * 1.25, t); o.frequency.exponentialRampToValueAtTime(f * 0.8, t + d);
+    lfo.frequency.value = 7; lg.gain.value = 12; lfo.connect(lg).connect(o.frequency);
+    bp.type = "bandpass"; bp.frequency.value = 900; bp.Q.value = 2;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.4, t + 0.03); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    o.connect(bp).connect(g).connect(c.destination);
+    o.start(t); lfo.start(t); o.stop(t + d + 0.02); lfo.stop(t + d + 0.02);
+    t += d + 0.06;
+  }
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = "sawtooth"; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(70, t + 1.2);
+  g.gain.setValueAtTime(0.3, t); g.gain.exponentialRampToValueAtTime(0.001, t + 1.2);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t + 1.25);
+}
+export const isMidnight = (d: Date) => d.getHours() === 0 && d.getMinutes() === 0;
