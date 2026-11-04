@@ -15,7 +15,7 @@ type Props = {
 };
 
 export function ClockTimer({ id, page, label, cfg, onChange, onRename, onRemove }: Props) {
-  const t = useTimer(id, { label, page, minutes: cfg.minutes, sound: cfg.sound, repeat: cfg.repeat, autoDelete: cfg.autoDelete });
+  const t = useTimer(id, { label, page, minutes: cfg.minutes, sound: cfg.sound, repeat: cfg.repeat, autoDelete: !!cfg.autoDelete });
   const [edit, setEdit] = useState(false);
   const R = 88, C = 2 * Math.PI * R;
   const status = t.running ? "em andamento" : t.paused ? "pausado" : t.e.done ? "concluído" : "aguardando";
