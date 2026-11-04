@@ -1,4 +1,4 @@
-import { Minus, Settings2 } from "lucide-react";
+import { Minus, Pause, Play, Settings2, Square } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { fmt, playSound, SOUNDS, type TimerCfg } from "@/lib/alarm";
@@ -15,7 +15,7 @@ type Props = {
 };
 
 export function ClockTimer({ id, page, label, cfg, onChange, onRename, onRemove }: Props) {
-  const t = useTimer(id, { label, page, minutes: cfg.minutes, sound: cfg.sound, repeat: cfg.repeat });
+  const t = useTimer(id, { label, page, minutes: cfg.minutes, sound: cfg.sound, repeat: cfg.repeat, autoDelete: cfg.autoDelete });
   const [edit, setEdit] = useState(false);
   const R = 88, C = 2 * Math.PI * R;
   const status = t.running ? "em andamento" : t.paused ? "pausado" : t.e.done ? "concluído" : "aguardando";
@@ -28,9 +28,11 @@ export function ClockTimer({ id, page, label, cfg, onChange, onRename, onRemove 
         </Button>
       )}
       {onRename ? (
-        <input aria-label="Nome do timer" value={label} onChange={(e) => onRename(e.target.value)} className="mb-3 w-full bg-transparent px-6 text-center text-base font-bold text-primary outline-none focus:underline" />
+        <textarea aria-label="Nome do timer" value={label} rows={Math.min(4, Math.max(1, Math.ceil(label.length / (label.length > 40 ? 34 : 24))))}
+          onChange={(e) => onRename(e.target.value.replace(/\n/g, " "))}
+          className={`mb-3 w-full resize-none overflow-hidden break-words bg-transparent px-6 text-center font-bold leading-tight text-primary outline-none focus:underline ${labelSize(label)}`} />
       ) : (
-        <p className="mb-3 text-base font-bold text-primary">{label}</p>
+        <p className={`mb-3 w-full break-words px-6 text-center font-bold leading-tight text-primary ${labelSize(label)}`}>{label}</p>
       )}
       <div className={`relative aspect-square w-full max-w-52 ${t.e.ringing ? "animate-panic" : ""}`}>
         <svg viewBox="0 0 200 200" className="h-full w-full -rotate-90">
@@ -46,18 +48,18 @@ export function ClockTimer({ id, page, label, cfg, onChange, onRename, onRemove 
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <span className="font-timer text-4xl font-semibold tabular-nums text-primary">{fmt(t.remaining)}</span>
           <span className="mt-1 text-[10px] uppercase tracking-widest text-muted-foreground">{status}</span>
-          {!t.pristine && <span className="text-[10px] text-muted-foreground">total {fmt(t.total)}</span>}
+          {!t.pristine && <span className="text-[10px] tabular-nums text-muted-foreground">{fmt(t.total)}</span>}
         </div>
       </div>
       <div className="mt-4 flex flex-wrap justify-center gap-2">
         {t.running ? (
-          <Button variant="outline" onClick={t.pause}>Pausar</Button>
+          <Button variant="outline" size="icon" onClick={t.pause} aria-label="Pausar" title="Pausar"><Pause className="h-4 w-4" /></Button>
         ) : t.paused ? (
-          <Button onClick={t.resume}>Continuar</Button>
+          <Button size="icon" onClick={t.resume} aria-label="Continuar" title="Continuar"><Play className="h-4 w-4" /></Button>
         ) : (
           <Button onClick={t.start}>{t.e.done ? "Reiniciar" : "Iniciar"}</Button>
         )}
-        {(t.running || t.paused) && <Button variant="outline" onClick={t.stop}>Parar</Button>}
+        {(t.running || t.paused) && <Button variant="outline" size="icon" onClick={t.stop} aria-label="Parar" title="Parar"><Square className="h-4 w-4" /></Button>}
         {t.e.ringing && <Button variant="destructive" onClick={t.dismiss} className="animate-panic">Dispensar</Button>}
         <Button variant="outline" size="icon" onClick={() => setEdit(!edit)} aria-label="Configurar" title="Configurar timer" aria-expanded={edit} className={edit ? "bg-secondary" : ""}>
           <Settings2 className="h-4 w-4" />
@@ -76,11 +78,17 @@ export function ClockTimer({ id, page, label, cfg, onChange, onRename, onRemove 
             <option value="0">Tocar apenas uma vez</option>
             <option value="1">Tocar até ser dispensado</option>
           </select>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={!!cfg.autoDelete} onChange={(e) => onChange({ ...cfg, autoDelete: e.target.checked })} />
+            Excluir automaticamente após dispensado
+          </label>
         </div>
       )}
     </div>
   );
 }
+
+const labelSize = (l: string) => (l.length <= 14 ? "text-base" : l.length <= 28 ? "text-sm" : "text-xs");
 
 export function SoundPicker({ value, onChange }: { value: string; onChange: (s: string) => void }) {
   return (

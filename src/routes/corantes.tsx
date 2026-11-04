@@ -32,6 +32,7 @@ function Page() {
   const [loaded, setLoaded] = useState(false);
   useEffect(() => { setSecs(readCookie(COOKIE, DEFAULTS)); setLoaded(true); }, []);
   useEffect(() => { if (loaded) writeCookie(COOKIE, secs); }, [secs, loaded]);
+  useEffect(() => onRemove((id) => setSecs((all) => all.map((s) => ({ ...s, timers: s.timers.filter((x) => x.id !== id) })))), []);
 
   const upd = (id: string, f: (s: Section) => Section) => setSecs(secs.map((s) => (s.id === id ? f(s) : s)));
   const updT = (sid: string, tid: string, p: Partial<T>) => upd(sid, (s) => ({ ...s, timers: s.timers.map((x) => (x.id === tid ? { ...x, ...p } : x)) }));
