@@ -57,3 +57,24 @@ describe("Requested timer rules", () => {
     expect(readCookie("alarm_test", null)).toEqual({ minutes: 15 });
   });
 });
+
+describe("Dismiss and auto-delete", () => {
+  beforeEach(() => { vi.useFakeTimers(); removePage("/y"); });
+  afterEach(() => { vi.useRealTimers(); });
+  it("dismiss returns the timer to its full time without starting", () => {
+    ensure("d", { label: "D", page: "/y", minutes: 1, sound: "bip", repeat: true, autoRestart: true });
+    start("d"); vi.advanceTimersByTime(61000); dismiss("d");
+    const e = getState().timers["d"];
+    expect([e?.endAt, e?.ringing, e?.done]).toEqual([null, false, false]);
+  });
+  it("auto-delete removes the timer after dismissing", () => {
+    ensure("e", { label: "E", page: "/y", minutes: 1, sound: "bip", repeat: true, autoDelete: true });
+    start("e"); vi.advanceTimersByTime(61000); dismiss("e");
+    expect(getState().timers["e"]).toBeUndefined();
+  });
+  it("finds sectors by approximate name", async () => {
+    const { searchRamais } = await import("@/lib/ramais");
+    const list = [{ setor: "Laboratório", ramal: "1" }, { setor: "UTI Adulto", ramal: "2" }];
+    expect(searchRamais("labrt", list).map((r) => r.setor)).toEqual(["Laboratório"]);
+  });
+});

@@ -3,7 +3,7 @@ import { MoonStar, Pause, Play, Sun } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import logo from "@/assets/logo.png.asset.json";
 import { Button } from "@/components/ui/button";
-import { fmt, isNightHour, readCookie, writeCookie } from "@/lib/alarm";
+import { fmt, isMidnight, isNightHour, playLaugh, readCookie, writeCookie } from "@/lib/alarm";
 import { useTaskWatcher } from "@/lib/tasks";
 import { dismiss, isActive, pause, remainingOf, resume, useTimers } from "@/lib/timer-store";
 
@@ -13,6 +13,7 @@ const NAV = [
   { to: "/corantes", label: "Corantes" },
   { to: "/tarefas", label: "Tarefas" },
   { to: "/calculadora", label: "Calculadora" },
+  { to: "/ramais", label: "Ramais" },
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -21,6 +22,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => { document.documentElement.classList.toggle("dark", dark); }, [dark]);
   const toggle = () => { setDark(!dark); writeCookie("panico_dark", !dark); };
   useTaskWatcher();
+  useEffect(() => {
+    const id = setInterval(() => {
+      const d = new Date(), key = d.toLocaleDateString("sv-SE");
+      if (isMidnight(d) && localStorage.getItem("midnight_laugh") !== key) { localStorage.setItem("midnight_laugh", key); playLaugh(); }
+    }, 1000);
+    return () => clearInterval(id);
+  }, []);
   const s = useTimers();
 
   return (

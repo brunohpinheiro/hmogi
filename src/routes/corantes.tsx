@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { ClockTimer } from "@/components/ClockTimer";
 import { Button } from "@/components/ui/button";
-import { remove as removeTimer } from "@/lib/timer-store";
+import { onRemove, remove as removeTimer } from "@/lib/timer-store";
 import { readCookie, STAIN_DEFAULTS, uid, writeCookie, type TimerCfg } from "@/lib/alarm";
 
 export const Route = createFileRoute("/corantes")({
