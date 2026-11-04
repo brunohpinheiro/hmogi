@@ -31,7 +31,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="flex min-w-0 items-center gap-3 sm:gap-4">
             <img src={logo.url} alt="Alliança" className="h-10 w-auto shrink-0 dark:brightness-0 dark:invert sm:h-12" />
             <div className="min-w-0 border-l pl-3 sm:pl-4">
-              <h1 className="text-lg font-bold text-primary sm:text-xl">Hospital Ipiranga</h1>
+              <h1 className="text-lg font-bold text-primary sm:text-xl">Núcleo Técnico Hospitalar</h1>
             </div>
           </div>
           <div className="flex min-w-0 items-center gap-2">

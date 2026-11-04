@@ -7,9 +7,9 @@ import { calc } from "@/lib/alarm";
 export const Route = createFileRoute("/calculadora")({
   head: () => ({
     meta: [
-      { title: "Calculadora — Hospital Ipiranga" },
+      { title: "Calculadora — Núcleo Técnico Hospitalar" },
       { name: "description", content: "Calculadora simples de soma, subtração, multiplicação e divisão." },
-      { property: "og:title", content: "Calculadora — Hospital Ipiranga" },
+      { property: "og:title", content: "Calculadora — Núcleo Técnico Hospitalar" },
       { property: "og:description", content: "Calculadora simples de soma, subtração, multiplicação e divisão." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

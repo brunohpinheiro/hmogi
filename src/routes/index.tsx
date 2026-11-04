@@ -10,9 +10,9 @@ import { fmt, PANIC_DEFAULT, playSound, readCookie, SOUNDS, writeCookie, type Ti
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Hospital Ipiranga — Resultados pânico" },
+      { title: "Núcleo Técnico Hospitalar — Resultados pânico" },
       { name: "description", content: "Timer de alerta periódico para consultar a tela de resultados pânico." },
-      { property: "og:title", content: "Hospital Ipiranga — Resultados pânico" },
+      { property: "og:title", content: "Núcleo Técnico Hospitalar — Resultados pânico" },
       { property: "og:description", content: "Timer de alerta periódico para consultar a tela de resultados pânico." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -66,7 +66,7 @@ export function askNotify() {
 }
 export function notify(body: string, sticky: boolean) {
   if ("Notification" in window && Notification.permission === "granted") {
-    new Notification("Hospital Ipiranga", { body, requireInteraction: sticky });
+    new Notification("Núcleo Técnico Hospitalar", { body, requireInteraction: sticky });
   }
 }
 

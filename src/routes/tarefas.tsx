@@ -10,9 +10,9 @@ import { dueAt, loadTasks, onTasksChange, saveTasks, type Task } from "@/lib/tas
 export const Route = createFileRoute("/tarefas")({
   head: () => ({
     meta: [
-      { title: "Tarefas — Hospital Ipiranga" },
+      { title: "Tarefas — Núcleo Técnico Hospitalar" },
       { name: "description", content: "Lista de tarefas com dia, horário, som e notificação do navegador." },
-      { property: "og:title", content: "Tarefas — Hospital Ipiranga" },
+      { property: "og:title", content: "Tarefas — Núcleo Técnico Hospitalar" },
       { property: "og:description", content: "Lista de tarefas com dia, horário, som e notificação do navegador." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

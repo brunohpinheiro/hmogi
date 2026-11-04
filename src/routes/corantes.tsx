@@ -10,9 +10,9 @@ import { readCookie, STAIN_DEFAULTS, uid, writeCookie, type TimerCfg } from "@/l
 export const Route = createFileRoute("/corantes")({
   head: () => ({
     meta: [
-      { title: "Corantes — Hospital Ipiranga" },
+      { title: "Corantes — Núcleo Técnico Hospitalar" },
       { name: "description", content: "Timers de coloração organizados por seções, como Leishman." },
-      { property: "og:title", content: "Corantes — Hospital Ipiranga" },
+      { property: "og:title", content: "Corantes — Núcleo Técnico Hospitalar" },
       { property: "og:description", content: "Timers de coloração organizados por seções, como Leishman." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

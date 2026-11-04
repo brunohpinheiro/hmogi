@@ -20,12 +20,12 @@ describe("Requested timer rules", () => {
     ensure("a", { label: "A", page: "/x", minutes: 1, sound: "bip", repeat: false });
     start("a"); vi.advanceTimersByTime(61000);
     expect(playSound).toHaveBeenCalledTimes(1);
-    expect(getState().timers.a?.done).toBe(true);
+    expect(getState().timers["a"]?.done).toBe(true);
   });
   it("keeps playing until dismissed", () => {
     ensure("b", { label: "B", page: "/x", minutes: 1, sound: "bip", repeat: true });
     start("b"); vi.advanceTimersByTime(60500 + 2400);
-    expect(getState().timers.b?.ringing).toBe(true);
+    expect(getState().timers["b"]?.ringing).toBe(true);
     dismiss("b"); const n = vi.mocked(playSound).mock.calls.length;
     vi.advanceTimersByTime(5000);
     expect(playSound).toHaveBeenCalledTimes(n);
@@ -34,7 +34,7 @@ describe("Requested timer rules", () => {
     ensure("c", { label: "C", page: "/x", minutes: 1, sound: "bip", repeat: false });
     start("c"); vi.advanceTimersByTime(20000); pause("c");
     vi.advanceTimersByTime(60000);
-    expect(getState().timers.c?.pausedLeft).toBe(40000);
+    expect(getState().timers["c"]?.pausedLeft).toBe(40000);
   });
   it("merges same-length quick timers clicked within 1 minute", () => {
     const id = spawnQuick(preset("HIV", 15), "/x");

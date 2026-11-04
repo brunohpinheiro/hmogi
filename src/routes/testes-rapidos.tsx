@@ -10,9 +10,9 @@ import { remove, removePage, spawnQuick, update, useTimers } from "@/lib/timer-s
 export const Route = createFileRoute("/testes-rapidos")({
   head: () => ({
     meta: [
-      { title: "Testes rápidos — Hospital Ipiranga" },
+      { title: "Testes rápidos — Núcleo Técnico Hospitalar" },
       { name: "description", content: "Botões rápidos configuráveis que iniciam timers para testes rápidos." },
-      { property: "og:title", content: "Testes rápidos — Hospital Ipiranga" },
+      { property: "og:title", content: "Testes rápidos — Núcleo Técnico Hospitalar" },
       { property: "og:description", content: "Botões rápidos configuráveis que iniciam timers para testes rápidos." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

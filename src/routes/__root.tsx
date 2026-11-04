@@ -78,7 +78,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Hospital Ipiranga — Resultados pânico" },
+      { title: "Núcleo Técnico Hospitalar — Resultados pânico" },
       { name: "description", content: "Timer de alerta para consulta de resultados pânico." },
       { name: "robots", content: "noindex, nofollow, noarchive, nosnippet, noimageindex" },
       { name: "googlebot", content: "noindex, nofollow, noarchive, nosnippet, noimageindex" },
