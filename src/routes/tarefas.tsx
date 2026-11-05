@@ -37,7 +37,7 @@ function Page() {
   return (
     <AppShell>
       <main className="mx-auto max-w-3xl space-y-6 px-6 py-8">
-        <TaskCalendar tasks={list} selected={day} onSelect={setDay} />
+        <TaskCalendar tasks={list} selected={day} onSelect={(d) => { setDay(d); if (d) setF((x) => ({ ...x, date: d })); }} />
         <form onSubmit={(e) => {
           e.preventDefault(); if (!f.desc.trim()) return;
           if (f.notify) askNotify();
