@@ -32,7 +32,7 @@ export function TaskCalendar({ tasks, selected, onSelect }: { tasks: Task[]; sel
     <section aria-label="Calendário de tarefas" className="rounded-lg border bg-card p-4 shadow-sm">
       <div className="mb-3 flex items-center justify-between">
         <Button variant="ghost" size="icon" aria-label="Mês anterior" onClick={() => move(-1)}><ChevronLeft className="h-4 w-4" /></Button>
-        <p className="text-sm font-semibold capitalize">{cursor.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}</p>
+        <p className="text-sm font-semibold first-letter:uppercase">{cursor.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}</p>
         <Button variant="ghost" size="icon" aria-label="Próximo mês" onClick={() => move(1)}><ChevronRight className="h-4 w-4" /></Button>
       </div>
       <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium uppercase text-muted-foreground">
