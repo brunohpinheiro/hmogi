@@ -12,6 +12,17 @@ export const onTasksChange = (f: () => void) => { window.addEventListener(EVT, f
 export const dueAt = (t: Task) => new Date(`${t.date}T${t.time || "00:00"}`).getTime();
 export const isDue = (t: Task, now: number) => !t.done && !t.fired && !!t.date && dueAt(t) <= now;
 
+export type TaskPatch = Pick<Task, "desc" | "date" | "time" | "notify" | "sound">;
+
+/** Updates an existing task in place. A new day or time clears `fired` so the alarm can sound again. */
+export function editTask(list: Task[], id: string, p: TaskPatch): Task[] {
+  return list.map((t) => {
+    if (t.id !== id) return t;
+    const next: Task = { ...t, ...p, desc: p.desc.trim() };
+    return { ...next, fired: next.date === t.date && next.time === t.time ? t.fired : false };
+  });
+}
+
 /** Checks for due tasks from any screen and alerts with sound and browser notification. */
 export function useTaskWatcher() {
   useEffect(() => {
