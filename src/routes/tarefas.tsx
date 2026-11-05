@@ -32,12 +32,18 @@ function Page() {
   const save = (t: Task[]) => { setList(t); saveTasks(t); };
   const upd = (id: string, p: Partial<Task>) => save(list.map((t) => (t.id === id ? { ...t, ...p } : t)));
   const sorted = [...list].sort((a, b) => Number(a.done) - Number(b.done) || dueAt(a) - dueAt(b));
-  const visible = day ? sorted.filter((t) => t.date === day) : sorted;
+  const [all, setAll] = useState(false);
+  const shown = day ?? today();
+  const visible = all ? sorted : sorted.filter((t) => t.date === shown);
+  const heading = all ? "Todas as tarefas" : day ? `Tarefas de ${new Date(`${day}T00:00`).toLocaleDateString("pt-BR")}` : "Tarefas de hoje";
 
   return (
     <AppShell>
-      <main className="mx-auto max-w-3xl space-y-6 px-6 py-8">
-        <TaskCalendar tasks={list} selected={day} onSelect={(d) => { setDay(d); if (d) setF((x) => ({ ...x, date: d })); }} />
+      <main className="mx-auto grid max-w-6xl gap-6 px-6 py-8 lg:grid-cols-[1fr_360px]">
+        <aside className="lg:order-2"><div className="lg:sticky lg:top-6">
+          <TaskCalendar tasks={list} selected={day} onSelect={(d) => { setDay(d); setAll(false); if (d) setF((x) => ({ ...x, date: d })); }} />
+        </div></aside>
+        <div className="space-y-4 lg:order-1">
         <form onSubmit={(e) => {
           e.preventDefault(); if (!f.desc.trim()) return;
           if (f.notify) askNotify();
@@ -53,7 +59,13 @@ function Page() {
             <Button type="submit"><Plus className="h-4 w-4" /> Adicionar</Button>
           </div>
         </form>
-        {visible.length === 0 && <p className="text-center text-sm text-muted-foreground">{day ? "Nenhuma tarefa neste dia." : "Nenhuma tarefa."}</p>}
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-base font-semibold">{heading}</h2>
+          <Button variant={all ? "default" : "outline"} size="sm" aria-pressed={all} onClick={() => setAll(!all)}>
+            {all ? "Ver do dia" : "Listar todas"}
+          </Button>
+        </div>
+        {visible.length === 0 && <p className="text-center text-sm text-muted-foreground">{all ? "Nenhuma tarefa criada." : "Nenhuma tarefa neste dia."}</p>}
         <ul className="space-y-2">
           {visible.map((t) => (
             <li key={t.id} className={`flex items-center gap-3 rounded-lg border bg-card px-4 py-3 ${t.fired && !t.done ? "border-destructive" : ""}`}>
@@ -73,6 +85,7 @@ function Page() {
             </li>
           ))}
         </ul>
+        </div>
       </main>
     </AppShell>
   );
