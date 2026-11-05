@@ -74,7 +74,7 @@ describe("Dismiss and auto-delete", () => {
   });
   it("finds sectors by approximate name", async () => {
     const { searchRamais } = await import("@/lib/ramais");
-    const list = [{ setor: "Laboratório", ramal: "1" }, { setor: "UTI Adulto", ramal: "2" }];
+    const list = [{ setor: "Laboratório", ramal: "1", grupo: "" }, { setor: "UTI Adulto", ramal: "2", grupo: "" }];
     expect(searchRamais("labrt", list).map((r) => r.setor)).toEqual(["Laboratório"]);
   });
 });
