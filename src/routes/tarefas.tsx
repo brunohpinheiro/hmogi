@@ -3,6 +3,7 @@ import { Bell, BellOff, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { SoundPicker } from "@/components/ClockTimer";
+import { TaskCalendar } from "@/components/TaskCalendar";
 import { Button } from "@/components/ui/button";
 import { askNotify, SOUNDS, uid } from "@/lib/alarm";
 import { dueAt, loadTasks, onTasksChange, saveTasks, type Task } from "@/lib/tasks";
@@ -25,15 +26,18 @@ const today = () => new Date().toLocaleDateString("sv-SE");
 
 function Page() {
   const [list, setList] = useState<Task[]>([]);
+  const [day, setDay] = useState<string | null>(null);
   const [f, setF] = useState({ desc: "", date: "", time: "", notify: true, sound: "bip" });
   useEffect(() => { setList(loadTasks()); setF((x) => ({ ...x, date: today() })); return onTasksChange(() => setList(loadTasks())); }, []);
   const save = (t: Task[]) => { setList(t); saveTasks(t); };
   const upd = (id: string, p: Partial<Task>) => save(list.map((t) => (t.id === id ? { ...t, ...p } : t)));
   const sorted = [...list].sort((a, b) => Number(a.done) - Number(b.done) || dueAt(a) - dueAt(b));
+  const visible = day ? sorted.filter((t) => t.date === day) : sorted;
 
   return (
     <AppShell>
       <main className="mx-auto max-w-3xl space-y-6 px-6 py-8">
+        <TaskCalendar tasks={list} selected={day} onSelect={(d) => { setDay(d); if (d) setF((x) => ({ ...x, date: d })); }} />
         <form onSubmit={(e) => {
           e.preventDefault(); if (!f.desc.trim()) return;
           if (f.notify) askNotify();
@@ -49,9 +53,9 @@ function Page() {
             <Button type="submit"><Plus className="h-4 w-4" /> Adicionar</Button>
           </div>
         </form>
-        {list.length === 0 && <p className="text-center text-sm text-muted-foreground">Nenhuma tarefa.</p>}
+        {visible.length === 0 && <p className="text-center text-sm text-muted-foreground">{day ? "Nenhuma tarefa neste dia." : "Nenhuma tarefa."}</p>}
         <ul className="space-y-2">
-          {sorted.map((t) => (
+          {visible.map((t) => (
             <li key={t.id} className={`flex items-center gap-3 rounded-lg border bg-card px-4 py-3 ${t.fired && !t.done ? "border-destructive" : ""}`}>
               <input type="checkbox" aria-label="Concluída" checked={t.done} onChange={(e) => upd(t.id, { done: e.target.checked })} className="h-4 w-4" />
               <div className="min-w-0 flex-1">
