@@ -3,6 +3,7 @@ import { Bell, BellOff, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { SoundPicker } from "@/components/ClockTimer";
+import { TaskCalendar } from "@/components/TaskCalendar";
 import { Button } from "@/components/ui/button";
 import { askNotify, SOUNDS, uid } from "@/lib/alarm";
 import { dueAt, loadTasks, onTasksChange, saveTasks, type Task } from "@/lib/tasks";
@@ -25,6 +26,7 @@ const today = () => new Date().toLocaleDateString("sv-SE");
 
 function Page() {
   const [list, setList] = useState<Task[]>([]);
+  const [day, setDay] = useState<string | null>(null);
   const [f, setF] = useState({ desc: "", date: "", time: "", notify: true, sound: "bip" });
   useEffect(() => { setList(loadTasks()); setF((x) => ({ ...x, date: today() })); return onTasksChange(() => setList(loadTasks())); }, []);
   const save = (t: Task[]) => { setList(t); saveTasks(t); };
