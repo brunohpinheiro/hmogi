@@ -1,15 +1,17 @@
 # Pedido atual
-- [ ] Timer pânico continua rodando ao trocar de tela
-- [ ] Testes rápidos: sem timers padrão; botões rápidos salvos; mesclar cliques ≤1 min; renomear, pausar, remover um/todos
-- [ ] Tempo total sob "em andamento" (oculto no estado original)
-- [ ] Mais sons
-- [ ] Fonte do timer pânico regular
-- [ ] Timers ativos de outras telas minimizados no cabeçalho
-- [ ] "Plantão noturno", automático 19:00–06:00, tons pretos
-- [ ] Fontes sem serifa
-- [ ] Reiniciar inicia automaticamente
-- [ ] Tela de tarefas
-- [ ] Tela de calculadora
-- [ ] Favicon de hospital
-- [x] Título Núcleo Técnico Hospitalar; teclado e calculadora maior; dispensar volta ao início; auto-excluir; sem "total"; nome adaptável; ícones pausar/parar; risada às 00:00
-- [x] Ramais: dados do PDF (96 entradas, 12 setores, busca aproximada)
+- [ ] Concluir edição de tarefas (checagem)
+- [ ] Ícone de hospital no lugar da logo
+- [ ] Risada em segundo plano
+- [ ] Tarefas: repetição diária/semanal/mensal/dias escolhidos
+- [ ] Botão rápido: excluir após dispensar; novos padrões (Covid, VSR, Influenza, Dengue NS1, Streptococcus)
+- [ ] Tela de estatísticas (botão ao lado do plantão noturno)
+- [ ] Post-it compartilhado
+- [ ] Barra azul maior e pulsando
+- [ ] Pânico inicia ao abrir o site
+- [ ] Sons "Aviso por voz" por tela
+- [ ] Corantes: ícones pausar/parar e sequência automática (1 min)
+- [ ] Ao terminar: só "Dispensar", depois volta ao início
+- [ ] Alertas mais sutis; mini alerta só fonte vermelha
+
+# Concluído antes
+- [x] Timers, menu, corantes, tarefas, calculadora, ramais, calendário, edição de tarefas
