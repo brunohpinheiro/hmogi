@@ -22,7 +22,7 @@ export const Route = createFileRoute("/corantes")({
 });
 
 type T = TimerCfg & { id: string; label: string };
-type Section = { id: string; name: string; timers: T[] };
+type Section = { id: string; name: string; timers: T[]; chain?: boolean };
 const t = (label: string, minutes: number): T => ({ id: uid(), label, minutes, sound: "bip", repeat: false });
 const DEFAULTS: Section[] = STAIN_DEFAULTS;
 const COOKIE = "panico_corantes";
@@ -53,10 +53,14 @@ function Page() {
               <Minus className="h-4 w-4" />
             </Button>
             <input value={s.name} onChange={(e) => upd(s.id, (x) => ({ ...x, name: e.target.value }))} aria-label="Nome da seção"
-              className="mb-4 mr-12 w-[calc(100%-3rem)] border-b border-transparent bg-transparent text-xl font-bold text-primary outline-none hover:border-border focus:border-accent" />
+              className="mb-2 mr-12 w-[calc(100%-3rem)] border-b border-transparent bg-transparent text-xl font-bold text-primary outline-none hover:border-border focus:border-accent" />
+            <label className="mb-4 flex items-center gap-2 text-sm text-muted-foreground">
+              <input type="checkbox" checked={!!s.chain} onChange={(e) => upd(s.id, (x) => ({ ...x, chain: e.target.checked }))} />
+              Iniciar o próximo timer automaticamente 1 minuto após o anterior terminar
+            </label>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {s.timers.map((x) => (
-                <ClockTimer key={x.id} id={x.id} page="/corantes" label={x.label} cfg={x}
+              {s.timers.map((x, i) => (
+                <ClockTimer key={x.id} id={x.id} page="/corantes" label={x.label} cfg={x} next={s.chain ? s.timers[i + 1]?.id : undefined}
                   onChange={(c) => updT(s.id, x.id, c)}
                   onRename={(l) => updT(s.id, x.id, { label: l })}
                   onRemove={() => { removeTimer(x.id); upd(s.id, (y) => ({ ...y, timers: y.timers.filter((z) => z.id !== x.id) })); }} />

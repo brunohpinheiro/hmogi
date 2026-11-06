@@ -48,7 +48,7 @@ function Index() {
             <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${t.progress * 100}%` }} />
           </div>
           <div className="flex flex-wrap justify-center gap-3">
-            {t.paused ? (
+            {t.e.ringing ? null : t.paused ? (
               <Button onClick={t.resume} className="h-auto px-12 py-4 text-lg font-semibold">Continuar</Button>
             ) : !t.running ? (
               <Button onClick={t.start} className="h-auto px-12 py-4 text-lg font-semibold">Iniciar</Button>
