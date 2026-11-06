@@ -4,11 +4,11 @@ import { recordStat } from "@/lib/stats";
 import { askNotify, ensureAudio, notify, playSound, uid, type QuickPreset, type TimerCfg } from "@/lib/alarm";
 
 export type Entry = TimerCfg & {
-  id: string; label: string; page: string; autoRestart?: boolean; message?: string; next?: string;
+  id: string; label: string; page: string; autoRestart?: boolean; message?: string; next?: string | undefined;
   endAt: number | null; pausedLeft: number | null; startedAt: number | null; done: boolean; ringing: boolean;
 };
 type State = { now: number; timers: Record<string, Entry>; flash: string | null };
-export type Init = Pick<Entry, "label" | "page" | "minutes" | "sound" | "repeat"> & { autoDelete?: boolean; autoRestart?: boolean; message?: string; next?: string };
+export type Init = Pick<Entry, "label" | "page" | "minutes" | "sound" | "repeat"> & { autoDelete?: boolean; autoRestart?: boolean; message?: string; next?: string | undefined };
 
 /** Panic timer config, shared by the panic screen and the app shell (which starts it when the site opens). */
 export const panicInit = (c: TimerCfg): Init => ({ label: "Resultados pânico", page: "/", minutes: c.minutes, sound: c.sound, repeat: c.repeat, autoRestart: true, message: "Consulte a tela de pânico" });

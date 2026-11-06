@@ -13,7 +13,7 @@ type Props = {
   onRename?: (l: string) => void;
   onRemove?: () => void;
   /** Timer to start automatically 1 minute after this one ends. */
-  next?: string;
+  next?: string | undefined;
 };
 
 export function ClockTimer({ id, page, label, cfg, onChange, onRename, onRemove, next }: Props) {
