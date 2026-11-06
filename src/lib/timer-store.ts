@@ -1,13 +1,17 @@
 // App-wide timer engine: lives outside React so timers keep running while switching screens.
 import { useEffect, useSyncExternalStore } from "react";
+import { recordStat } from "@/lib/stats";
 import { askNotify, ensureAudio, notify, playSound, uid, type QuickPreset, type TimerCfg } from "@/lib/alarm";
 
 export type Entry = TimerCfg & {
-  id: string; label: string; page: string; autoRestart?: boolean; message?: string;
+  id: string; label: string; page: string; autoRestart?: boolean; message?: string; next?: string;
   endAt: number | null; pausedLeft: number | null; startedAt: number | null; done: boolean; ringing: boolean;
 };
 type State = { now: number; timers: Record<string, Entry>; flash: string | null };
-export type Init = Pick<Entry, "label" | "page" | "minutes" | "sound" | "repeat"> & { autoDelete?: boolean; autoRestart?: boolean; message?: string };
+export type Init = Pick<Entry, "label" | "page" | "minutes" | "sound" | "repeat"> & { autoDelete?: boolean; autoRestart?: boolean; message?: string; next?: string };
+
+/** Panic timer config, shared by the panic screen and the app shell (which starts it when the site opens). */
+export const panicInit = (c: TimerCfg): Init => ({ label: "Resultados pânico", page: "/", minutes: c.minutes, sound: c.sound, repeat: c.repeat, autoRestart: true, message: "Consulte a tela de pânico" });
 
 let state: State = { now: Date.now(), timers: {}, flash: null };
 const SERVER: State = { now: 0, timers: {}, flash: null };
@@ -36,14 +40,19 @@ function fire(e: Entry, now: number) {
   const text = e.message ?? `Tempo esgotado: ${e.label}`;
   set({ flash: text });
   if (flashT) clearTimeout(flashT);
-  flashT = setTimeout(() => set({ flash: null }), 8000);
+  flashT = setTimeout(() => set({ flash: null }), 5000);
   notify(text, e.repeat);
   const d = playSound(e.sound);
-  let ringing = false;
-  if (e.repeat) { stopLoop(e.id); ringing = true; loops.set(e.id, window.setInterval(() => playSound(e.sound), d + 700)); }
-  if (e.autoDelete && !e.repeat && !e.autoRestart) { remove(e.id); return; }
-  if (e.autoRestart) patch(e.id, { endAt: now + e.minutes * 60000, startedAt: now, ringing });
-  else patch(e.id, { endAt: null, pausedLeft: null, done: true, ringing });
+  if (e.repeat) { stopLoop(e.id); loops.set(e.id, window.setInterval(() => playSound(e.sound), d + 700)); }
+  if (e.next) { const n = e.next; setTimeout(() => { const t = state.timers[n]; if (t && isPristine(t)) start(n); }, 60000); }
+  if (e.autoRestart) {
+    // Periodic timers (panic) keep counting; nobody has to dismiss a single-play alert, so count it now.
+    if (!e.repeat) recordStat({ label: e.label, minutes: e.minutes, page: e.page, at: now });
+    patch(e.id, { endAt: now + e.minutes * 60000, startedAt: now, ringing: e.repeat });
+  } else {
+    // Every other timer waits for "Dispensar", whether or not the sound repeats.
+    patch(e.id, { endAt: null, pausedLeft: null, done: true, ringing: true });
+  }
 }
 
 function ensureTick() {
@@ -89,6 +98,7 @@ export function resume(id: string) {
 export function dismiss(id: string) {
   stopLoop(id);
   const e = state.timers[id]; if (!e) return;
+  if (e.ringing) recordStat({ label: e.label, minutes: e.minutes, page: e.page, at: Date.now() });
   if (e.autoDelete) { remove(id); return; }
   patch(id, { endAt: null, pausedLeft: null, startedAt: null, done: false, ringing: false });
 }
@@ -109,7 +119,7 @@ export function spawnQuick(p: QuickPreset, page: string) {
   const twin = Object.values(state.timers).find((e) => e.page === page && e.minutes === p.minutes && e.endAt !== null && e.startedAt !== null && now - e.startedAt <= 60000);
   if (twin) { patch(twin.id, { label: `${twin.label}, ${p.label}` }); return twin.id; }
   const id = uid();
-  ensure(id, { label: p.label, page, minutes: p.minutes, sound: p.sound, repeat: p.repeat });
+  ensure(id, { label: p.label, page, minutes: p.minutes, sound: p.sound, repeat: p.repeat, autoDelete: !!p.autoDelete });
   start(id);
   return id;
 }
@@ -118,7 +128,7 @@ export const useTimers = () => useSyncExternalStore(subscribe, getState, () => S
 
 export function useTimer(id: string, init: Init) {
   const s = useTimers();
-  useEffect(() => { ensure(id, init); }, [id, init.label, init.page, init.minutes, init.sound, init.repeat, init.autoRestart, init.message, init.autoDelete]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { ensure(id, init); }, [id, init.label, init.page, init.minutes, init.sound, init.repeat, init.autoRestart, init.message, init.autoDelete, init.next]); // eslint-disable-line react-hooks/exhaustive-deps
   const e: Entry = s.timers[id] ?? { ...init, id, endAt: null, pausedLeft: null, startedAt: null, done: false, ringing: false };
   const total = e.minutes * 60000, remaining = remainingOf(e, s.now || Date.now());
   return {
