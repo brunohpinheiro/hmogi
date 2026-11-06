@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import type { Task } from "@/lib/tasks";
+import { occursOn, type Task } from "@/lib/tasks";
 
 const WD = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -11,22 +11,20 @@ export const dayKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-
 export function TaskCalendar({ tasks, selected, onSelect }: { tasks: Task[]; selected: string | null; onSelect: (d: string | null) => void }) {
   const [cursor, setCursor] = useState(() => { const d = new Date(); d.setDate(1); return d; });
 
-  const byDay = useMemo(() => {
-    const m = new Map<string, { total: number; pending: number }>();
-    for (const t of tasks) {
-      if (!t.date) continue;
-      const e = m.get(t.date) ?? { total: 0, pending: 0 };
-      e.total += 1; if (!t.done) e.pending += 1;
-      m.set(t.date, e);
-    }
-    return m;
-  }, [tasks]);
-
   const year = cursor.getFullYear(), month = cursor.getMonth();
   const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7; // Monday-first
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const today = dayKey(new Date());
   const move = (n: number) => setCursor(new Date(year, month + n, 1));
+  const byDay = useMemo(() => {
+    const m = new Map<string, { total: number; pending: number }>();
+    for (let i = 1; i <= daysInMonth; i++) {
+      const k = `${year}-${pad(month + 1)}-${pad(i)}`;
+      const on = tasks.filter((t) => occursOn(t, k));
+      if (on.length) m.set(k, { total: on.length, pending: on.filter((t) => !t.done).length });
+    }
+    return m;
+  }, [tasks, year, month, daysInMonth]);
 
   return (
     <section aria-label="Calendário de tarefas" className="rounded-lg border bg-card p-4 shadow-sm">
@@ -74,5 +72,34 @@ export function TaskCalendar({ tasks, selected, onSelect }: { tasks: Task[]; sel
         </div>
       )}
     </section>
+  );
+}
+
+/** Small month grid to choose several days for a task. */
+export function MultiDayPicker({ value, onChange }: { value: string[]; onChange: (d: string[]) => void }) {
+  const [cursor, setCursor] = useState(() => { const d = new Date(); d.setDate(1); return d; });
+  const year = cursor.getFullYear(), month = cursor.getMonth();
+  const first = (new Date(year, month, 1).getDay() + 6) % 7, n = new Date(year, month + 1, 0).getDate();
+  return (
+    <div className="w-64 rounded-md border bg-background p-2">
+      <div className="mb-1 flex items-center justify-between">
+        <Button type="button" variant="ghost" size="icon" className="h-6 w-6" aria-label="Mês anterior" onClick={() => setCursor(new Date(year, month - 1, 1))}><ChevronLeft className="h-3 w-3" /></Button>
+        <span className="text-xs font-semibold first-letter:uppercase">{cursor.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}</span>
+        <Button type="button" variant="ghost" size="icon" className="h-6 w-6" aria-label="Próximo mês" onClick={() => setCursor(new Date(year, month + 1, 1))}><ChevronRight className="h-3 w-3" /></Button>
+      </div>
+      <div className="grid grid-cols-7 gap-0.5 text-center text-[10px] text-muted-foreground">{WD.map((d) => <span key={d}>{d[0]}</span>)}</div>
+      <div className="grid grid-cols-7 gap-0.5">
+        {Array.from({ length: first }, (_, i) => <span key={`e${i}`} />)}
+        {Array.from({ length: n }, (_, i) => {
+          const k = `${year}-${pad(month + 1)}-${pad(i + 1)}`, on = value.includes(k);
+          return (
+            <button key={k} type="button" aria-pressed={on} aria-label={`Escolher dia ${i + 1}`}
+              onClick={() => onChange(on ? value.filter((x) => x !== k) : [...value, k].sort())}
+              className={`h-7 rounded text-xs ${on ? "bg-primary text-primary-foreground" : "hover:bg-secondary"}`}>{i + 1}</button>
+          );
+        })}
+      </div>
+      <p className="mt-1 text-[10px] text-muted-foreground">{value.length} dia(s) escolhido(s)</p>
+    </div>
   );
 }

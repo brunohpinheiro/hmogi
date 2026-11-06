@@ -3,10 +3,10 @@ import { Bell, BellOff, Check, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AppShell } from "@/components/AppShell";
 import { SoundPicker } from "@/components/ClockTimer";
-import { TaskCalendar } from "@/components/TaskCalendar";
+import { MultiDayPicker, TaskCalendar } from "@/components/TaskCalendar";
 import { Button } from "@/components/ui/button";
 import { askNotify, SOUNDS, uid } from "@/lib/alarm";
-import { dueAt, editTask, loadTasks, onTasksChange, saveTasks, type Task } from "@/lib/tasks";
+import { dueAt, editTask, loadTasks, occursOn, onTasksChange, REPEAT_LABELS, saveTasks, type Repeat, type Task } from "@/lib/tasks";
 
 export const Route = createFileRoute("/tarefas")({
   head: () => ({
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/tarefas")({
 });
 
 const today = () => new Date().toLocaleDateString("sv-SE");
-const blank = () => ({ desc: "", date: "", time: "", notify: true, sound: "bip" });
+const blank = () => ({ desc: "", date: "", time: "", notify: true, sound: "bip", repeat: "none" as Repeat, days: [] as string[] });
 
 function Page() {
   const [list, setList] = useState<Task[]>([]);
@@ -43,7 +43,7 @@ function Page() {
   const upd = (id: string, p: Partial<Task>) => save(list.map((t) => (t.id === id ? { ...t, ...p } : t)));
   const sorted = [...list].sort((a, b) => Number(a.done) - Number(b.done) || dueAt(a) - dueAt(b));
   const shown = day ?? today();
-  const visible = all ? sorted : sorted.filter((t) => t.date === shown);
+  const visible = all ? sorted : sorted.filter((t) => occursOn(t, shown));
   const heading = all ? "Todas as tarefas" : day ? `Tarefas de ${new Date(`${day}T00:00`).toLocaleDateString("pt-BR")}` : "Tarefas de hoje";
   const editingTask = editing ? list.find((t) => t.id === editing) : undefined;
 
@@ -51,22 +51,24 @@ function Page() {
 
   const startEdit = (t: Task) => {
     setEditing(t.id);
-    setF({ desc: t.desc, date: t.date, time: t.time, notify: t.notify, sound: t.sound });
+    setF({ desc: t.desc, date: t.date, time: t.time, notify: t.notify, sound: t.sound, repeat: t.repeat ?? "none", days: t.days ?? [] });
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!f.desc.trim()) return;
+    if (f.repeat === "days" && !f.days.length) return;
+    const data = { ...f, desc: f.desc.trim(), date: f.repeat === "days" ? (f.days.find((d) => d >= today()) ?? f.days[0] ?? f.date) : f.date };
     if (f.notify) askNotify();
     if (editing) {
-      const next = editTask(list, editing, { ...f, desc: f.desc.trim() });
+      const next = editTask(list, editing, data);
       save(next);
       const moved = next.find((t) => t.id === editing);
       if (moved && !all && moved.date && moved.date !== shown) setDay(moved.date);
       reset();
     } else {
-      save([...list, { id: uid(), ...f, desc: f.desc.trim(), done: false, fired: false }]);
+      save([...list, { id: uid(), ...data, done: false, fired: false }]);
       setF({ ...f, desc: "" });
     }
   };
@@ -91,14 +93,18 @@ function Page() {
           </div>
           <input aria-label="Descrição" value={f.desc} onChange={(e) => setF({ ...f, desc: e.target.value })} placeholder="Descrição da tarefa" className="w-full rounded-md border bg-background px-3 py-2" />
           <div className="flex flex-wrap items-center gap-3">
-            <input aria-label="Dia" type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} className="rounded-md border bg-background px-2 py-1" />
+            <input aria-label="Dia" type="date" disabled={f.repeat === "days"} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} className="rounded-md border bg-background px-2 py-1" />
             <input aria-label="Horário" type="time" value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} className="rounded-md border bg-background px-2 py-1" />
-            <div className="min-w-48 flex-1"><SoundPicker value={f.sound} onChange={(sound) => setF({ ...f, sound })} /></div>
+            <div className="min-w-48 flex-1"><SoundPicker page="/tarefas" value={f.sound} onChange={(sound) => setF({ ...f, sound })} /></div>
+            <select aria-label="Repetição" value={f.repeat} onChange={(e) => setF({ ...f, repeat: e.target.value as Repeat })} className="rounded-md border bg-background px-2 py-1">
+              {(Object.keys(REPEAT_LABELS) as Repeat[]).map((r) => <option key={r} value={r}>{REPEAT_LABELS[r]}</option>)}
+            </select>
             <label className="flex items-center gap-2"><input type="checkbox" checked={f.notify} onChange={(e) => setF({ ...f, notify: e.target.checked })} /> Notificação</label>
             <Button type="submit">
               {editing ? <><Check className="h-4 w-4" /> Salvar</> : <><Plus className="h-4 w-4" /> Adicionar</>}
             </Button>
           </div>
+          {f.repeat === "days" && <MultiDayPicker value={f.days} onChange={(days) => setF({ ...f, days })} />}
         </form>
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-base font-semibold">{heading}</h2>
