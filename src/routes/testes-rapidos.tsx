@@ -22,12 +22,12 @@ export const Route = createFileRoute("/testes-rapidos")({
 });
 
 const PAGE = "/testes-rapidos";
-const COOKIE = "panico_botoes_rapidos";
+const COOKIE = "panico_botoes_rapidos_v2";
 
 function Page() {
   const [presets, setPresets] = useState<QuickPreset[]>(QUICK_DEFAULTS);
   const [loaded, setLoaded] = useState(false);
-  const [form, setForm] = useState({ label: "", minutes: 5, sound: "bip", repeat: false });
+  const [form, setForm] = useState({ label: "", minutes: 15, sound: "pulso", repeat: true, autoDelete: true });
   const [editing, setEditing] = useState(false);
   useEffect(() => { setPresets(readCookie(COOKIE, QUICK_DEFAULTS)); setLoaded(true); }, []);
   useEffect(() => { if (loaded) writeCookie(COOKIE, presets); }, [presets, loaded]);
@@ -36,7 +36,7 @@ function Page() {
 
   const addPreset = () => {
     const minutes = Math.max(0.5, form.minutes || 1);
-    setPresets([...presets, { id: uid(), label: form.label.trim() || `${minutes} min`, minutes, sound: form.sound, repeat: form.repeat }]);
+    setPresets([...presets, { id: uid(), label: form.label.trim() || `${minutes} min`, minutes, sound: form.sound, repeat: form.repeat, autoDelete: form.autoDelete }]);
     setForm({ ...form, label: "" });
   };
 
@@ -73,12 +73,13 @@ function Page() {
               </label>
               <div className="min-w-44 flex-1">
                 <span className="text-[10px] uppercase tracking-wide text-muted-foreground">Som</span>
-                <div className="mt-1"><SoundPicker value={form.sound} onChange={(sound) => setForm({ ...form, sound })} /></div>
+                <div className="mt-1"><SoundPicker page={PAGE} value={form.sound} onChange={(sound) => setForm({ ...form, sound })} /></div>
               </div>
               <select aria-label="Alarme" value={form.repeat ? "1" : "0"} onChange={(e) => setForm({ ...form, repeat: e.target.value === "1" })} className="rounded-md border bg-background px-2 py-1">
                 <option value="0">Tocar apenas uma vez</option>
                 <option value="1">Tocar até ser dispensado</option>
               </select>
+              <label className="flex items-center gap-2"><input type="checkbox" checked={form.autoDelete} onChange={(e) => setForm({ ...form, autoDelete: e.target.checked })} /> Excluir após dispensar</label>
               <Button type="submit"><Plus className="h-4 w-4" /> Adicionar botão</Button>
             </form>
           )}

@@ -1,8 +1,13 @@
+import vozPanico from "@/assets/voz-tela-de-panico.mp3.asset.json";
+import vozTeste from "@/assets/voz-teste-rapido.mp3.asset.json";
+import vozTarefa from "@/assets/voz-tarefa.mp3.asset.json";
+
 export type TimerCfg = { minutes: number; sound: string; repeat: boolean; autoDelete?: boolean };
 
 export const PANIC_DEFAULT: TimerCfg = { minutes: 20, sound: "bip", repeat: false };
 export type QuickPreset = TimerCfg & { id: string; label: string };
-export const QUICK_DEFAULTS: QuickPreset[] = [5, 10, 15, 60].map((minutes) => ({ id: `q${minutes}`, label: `${minutes} min`, minutes, sound: "bip", repeat: false }));
+const qp = (label: string, minutes: number): QuickPreset => ({ id: `q-${label.toLowerCase().replace(/\W+/g, "-")}`, label, minutes, sound: "pulso", repeat: true, autoDelete: true });
+export const QUICK_DEFAULTS: QuickPreset[] = [qp("Covid", 15), qp("VSR", 15), qp("Influenza", 15), qp("Dengue NS1", 15), qp("Streptococcus", 10)];
 export const isNightHour = (d: Date) => d.getHours() >= 19 || d.getHours() < 6;
 export function calc(a: number, op: string, b: number): number | null {
   if (op === "+") return a + b;
@@ -16,7 +21,11 @@ export const STAIN_DEFAULTS = [{ id: "leishman", name: "Leishman", timers: [
   { id: "leishman-tampao", label: "Tampão", minutes: 5, sound: "bip", repeat: false },
 ] }];
 
-export const SOUNDS: Record<string, { label: string; notes: [number, number][]; type: OscillatorType }> = {
+type SoundDef = { label: string; notes: [number, number][]; type: OscillatorType; url?: string; dur?: number; page?: string };
+export const SOUNDS: Record<string, SoundDef> = {
+  voz_panico: { label: "Aviso por voz", type: "sine", notes: [], url: vozPanico.url, dur: 1.9, page: "/" },
+  voz_teste: { label: "Aviso por voz", type: "sine", notes: [], url: vozTeste.url, dur: 1.7, page: "/testes-rapidos" },
+  voz_tarefa: { label: "Aviso por voz", type: "sine", notes: [], url: vozTarefa.url, dur: 0.8, page: "/tarefas" },
   bip: { label: "Bipe hospitalar", type: "sine", notes: [[880, 0.15], [0, 0.1], [880, 0.15], [0, 0.1], [880, 0.15]] },
   sirene: { label: "Sirene", type: "sawtooth", notes: [[600, 0.3], [900, 0.3], [600, 0.3], [900, 0.3]] },
   campainha: { label: "Campainha", type: "triangle", notes: [[1046, 0.25], [784, 0.4]] },
@@ -43,10 +52,14 @@ export function ensureAudio() {
   return ctx;
 }
 
+/** Sounds offered on a screen: synthesized ones plus that screen's own voice alert. */
+export const soundsFor = (page?: string) => Object.entries(SOUNDS).filter(([, v]) => !v.page || v.page === page);
+
 export function playSound(key: string) {
   const c = ensureAudio();
   const def = SOUNDS[key] ?? SOUNDS["bip"];
   if (!def) return 0;
+  if (def.url) { void new Audio(def.url).play().catch(() => undefined); return (def.dur ?? 2) * 1000; }
   let t = c.currentTime + 0.02;
   for (const [f, d] of def.notes) {
     if (f > 0) {
@@ -107,4 +120,5 @@ export function playLaugh() {
   g.gain.setValueAtTime(0.3, t); g.gain.exponentialRampToValueAtTime(0.001, t + 1.2);
   o.connect(g).connect(c.destination); o.start(t); o.stop(t + 1.25);
 }
-export const isMidnight = (d: Date) => d.getHours() === 0 && d.getMinutes() === 0;
+/** First minutes after midnight: background tabs only check about once a minute, so a short window avoids missing 00:00. */
+export const isMidnight = (d: Date) => d.getHours() === 0 && d.getMinutes() < 5;

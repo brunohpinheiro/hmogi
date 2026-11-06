@@ -1,7 +1,7 @@
 import { Minus, Pause, Play, Settings2, Square } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { fmt, playSound, SOUNDS, type TimerCfg } from "@/lib/alarm";
+import { fmt, playSound, soundsFor, type TimerCfg } from "@/lib/alarm";
 import { useTimer } from "@/lib/timer-store";
 
 type Props = {
@@ -12,13 +12,15 @@ type Props = {
   onChange: (c: TimerCfg) => void;
   onRename?: (l: string) => void;
   onRemove?: () => void;
+  /** Timer to start automatically 1 minute after this one ends. */
+  next?: string;
 };
 
-export function ClockTimer({ id, page, label, cfg, onChange, onRename, onRemove }: Props) {
-  const t = useTimer(id, { label, page, minutes: cfg.minutes, sound: cfg.sound, repeat: cfg.repeat, autoDelete: !!cfg.autoDelete });
+export function ClockTimer({ id, page, label, cfg, onChange, onRename, onRemove, next }: Props) {
+  const t = useTimer(id, { label, page, minutes: cfg.minutes, sound: cfg.sound, repeat: cfg.repeat, autoDelete: !!cfg.autoDelete, next });
   const [edit, setEdit] = useState(false);
   const R = 88, C = 2 * Math.PI * R;
-  const status = t.running ? "em andamento" : t.paused ? "pausado" : t.e.done ? "concluído" : "aguardando";
+  const status = t.running ? "em andamento" : t.paused ? "pausado" : t.e.ringing ? "concluído" : "aguardando";
 
   return (
     <div className="relative flex min-w-0 flex-col items-center rounded-lg border bg-card p-5 shadow-sm">
@@ -34,7 +36,7 @@ export function ClockTimer({ id, page, label, cfg, onChange, onRename, onRemove 
       ) : (
         <p className={`mb-3 w-full break-words px-6 text-center font-bold leading-tight text-primary ${labelSize(label)}`}>{label}</p>
       )}
-      <div className={`relative aspect-square w-full max-w-52 ${t.e.ringing ? "animate-panic" : ""}`}>
+      <div className={`relative aspect-square w-full max-w-52 `}>
         <svg viewBox="0 0 200 200" className="h-full w-full -rotate-90">
           <circle cx="100" cy="100" r="98" className="fill-background stroke-border" strokeWidth="2" />
           {Array.from({ length: 60 }).map((_, i) => {
@@ -52,15 +54,20 @@ export function ClockTimer({ id, page, label, cfg, onChange, onRename, onRemove 
         </div>
       </div>
       <div className="mt-4 flex flex-wrap justify-center gap-2">
-        {t.running ? (
-          <Button variant="outline" size="icon" onClick={t.pause} aria-label="Pausar" title="Pausar"><Pause className="h-4 w-4" /></Button>
-        ) : t.paused ? (
-          <Button size="icon" onClick={t.resume} aria-label="Continuar" title="Continuar"><Play className="h-4 w-4" /></Button>
+        {t.e.ringing ? (
+          <Button variant="destructive" onClick={t.dismiss}>Dispensar</Button>
         ) : (
-          <Button onClick={t.start}>{t.e.done ? "Reiniciar" : "Iniciar"}</Button>
+          <>
+            {t.running ? (
+              <Button variant="outline" size="icon" onClick={t.pause} aria-label="Pausar" title="Pausar"><Pause className="h-4 w-4" /></Button>
+            ) : t.paused ? (
+              <Button size="icon" onClick={t.resume} aria-label="Continuar" title="Continuar"><Play className="h-4 w-4" /></Button>
+            ) : (
+              <Button onClick={t.start}>Iniciar</Button>
+            )}
+            <Button variant="outline" size="icon" onClick={t.stop} disabled={t.pristine} aria-label="Parar" title="Parar"><Square className="h-4 w-4" /></Button>
+          </>
         )}
-        {(t.running || t.paused) && <Button variant="outline" size="icon" onClick={t.stop} aria-label="Parar" title="Parar"><Square className="h-4 w-4" /></Button>}
-        {t.e.ringing && <Button variant="destructive" onClick={t.dismiss} className="animate-panic">Dispensar</Button>}
         <Button variant="outline" size="icon" onClick={() => setEdit(!edit)} aria-label="Configurar" title="Configurar timer" aria-expanded={edit} className={edit ? "bg-secondary" : ""}>
           <Settings2 className="h-4 w-4" />
         </Button>
@@ -73,7 +80,7 @@ export function ClockTimer({ id, page, label, cfg, onChange, onRename, onRemove 
               onChange={(e) => onChange({ ...cfg, minutes: Math.max(0.5, Number(e.target.value) || 1) })}
               className="w-20 rounded-md border bg-background px-2 py-1 disabled:opacity-60" />
           </label>
-          <SoundPicker value={cfg.sound} onChange={(sound) => onChange({ ...cfg, sound })} />
+          <SoundPicker page={page} value={cfg.sound} onChange={(sound) => onChange({ ...cfg, sound })} />
           <select value={cfg.repeat ? "1" : "0"} onChange={(e) => onChange({ ...cfg, repeat: e.target.value === "1" })} className="w-full rounded-md border bg-background px-2 py-1">
             <option value="0">Tocar apenas uma vez</option>
             <option value="1">Tocar até ser dispensado</option>
@@ -90,11 +97,11 @@ export function ClockTimer({ id, page, label, cfg, onChange, onRename, onRemove 
 
 const labelSize = (l: string) => (l.length <= 14 ? "text-base" : l.length <= 28 ? "text-sm" : "text-xs");
 
-export function SoundPicker({ value, onChange }: { value: string; onChange: (s: string) => void }) {
+export function SoundPicker({ value, onChange, page }: { value: string; onChange: (s: string) => void; page?: string }) {
   return (
     <div className="flex gap-1.5">
       <select aria-label="Som" value={value} onChange={(e) => onChange(e.target.value)} className="w-full rounded-md border bg-background px-2 py-1 text-sm">
-        {Object.entries(SOUNDS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+        {soundsFor(page).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
       </select>
       <Button variant="outline" size="sm" type="button" onClick={() => playSound(value)} className="h-auto px-2">Ouvir</Button>
     </div>
