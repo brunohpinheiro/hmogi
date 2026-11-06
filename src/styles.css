@@ -132,10 +132,17 @@
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.03); }
 }
+@keyframes bar-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+@utility animate-bar-pulse {
+  animation: bar-pulse 1.6s ease-in-out infinite;
+}
 @utility animate-panic {
   animation: panic-pulse 0.9s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-panic { animation: none; }
+  .animate-panic, .animate-bar-pulse { animation: none; }
 }
