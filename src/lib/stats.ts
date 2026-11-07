@@ -28,11 +28,11 @@ export function byName(ev: StatEvent[]): NameStat[] {
 export const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 export function byWeekday(ev: StatEvent[]) {
   const c = WEEKDAYS.map((d) => ({ day: d, count: 0 }));
-  for (const e of ev) c[new Date(e.at).getDay()]!.count += namesOf(e.label).length;
+  for (const e of ev) { const row = c[new Date(e.at).getDay()]; if (row) row.count += namesOf(e.label).length; }
   return c;
 }
 export function byHour(ev: StatEvent[]) {
   const c = Array.from({ length: 24 }, (_, h) => ({ hour: `${h}h`, count: 0 }));
-  for (const e of ev) c[new Date(e.at).getHours()]!.count += namesOf(e.label).length;
+  for (const e of ev) { const row = c[new Date(e.at).getHours()]; if (row) row.count += namesOf(e.label).length; }
   return c;
 }

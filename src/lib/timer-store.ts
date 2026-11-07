@@ -19,9 +19,22 @@ const subs = new Set<() => void>();
 const loops = new Map<string, number>();
 let tick: ReturnType<typeof setInterval> | null = null;
 let flashT: ReturnType<typeof setTimeout> | null = null;
+let panicInitialized = false;
+export function ensurePanicStarted(cfg: TimerCfg) {
+  if (panicInitialized) return;
+  panicInitialized = true;
+  ensure("panic", panicInit(cfg));
+  start("panic");
+}
 
 const emit = () => subs.forEach((f) => f());
-const set = (p: Partial<State>) => { state = { ...state, ...p }; emit(); };
+const set = (p: Partial<State>) => {
+  state = { ...state, ...p };
+  if (tick !== null && !Object.values(state.timers).some((e) => e.endAt !== null)) {
+    clearInterval(tick); tick = null;
+  }
+  emit();
+};
 const patch = (id: string, p: Partial<Entry>) => {
   const e = state.timers[id]; if (!e) return;
   set({ timers: { ...state.timers, [id]: { ...e, ...p } } });
@@ -46,8 +59,7 @@ function fire(e: Entry, now: number) {
   if (e.repeat) { stopLoop(e.id); loops.set(e.id, window.setInterval(() => playSound(e.sound), d + 700)); }
   if (e.next) { const n = e.next; setTimeout(() => { const t = state.timers[n]; if (t && isPristine(t)) start(n); }, 60000); }
   if (e.autoRestart) {
-    // Periodic timers (panic) keep counting; nobody has to dismiss a single-play alert, so count it now.
-    if (!e.repeat) recordStat({ label: e.label, minutes: e.minutes, page: e.page, at: now });
+    // Periodic single-play alerts keep counting, but statistics count dismissals only.
     patch(e.id, { endAt: now + e.minutes * 60000, startedAt: now, ringing: e.repeat });
   } else {
     // Every other timer waits for "Dispensar", whether or not the sound repeats.
@@ -60,7 +72,7 @@ function ensureTick() {
   tick = setInterval(() => {
     const now = Date.now();
     const running = Object.values(state.timers).filter((e) => e.endAt !== null);
-    if (!running.length) { clearInterval(tick!); tick = null; }
+    if (!running.length && tick !== null) { clearInterval(tick); tick = null; }
     set({ now });
     for (const e of running) if (e.endAt !== null && now >= e.endAt) fire(e, now);
   }, 500);
