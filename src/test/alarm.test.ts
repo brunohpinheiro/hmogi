@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { calc, isNightHour, PANIC_DEFAULT, playSound, readCookie, STAIN_DEFAULTS, writeCookie } from "@/lib/alarm";
-import { dismiss, ensure, getState, pause, removePage, spawnQuick, start } from "@/lib/timer-store";
+import { calc, isMidnight, isNightHour, PANIC_DEFAULT, QUICK_DEFAULTS, playSound, readCookie, STAIN_DEFAULTS, writeCookie } from "@/lib/alarm";
+import { dismiss, ensure, ensurePanicStarted, getState, pause, removePage, spawnQuick, start, stop } from "@/lib/timer-store";
 
 vi.mock("@/lib/alarm", async (importOriginal) => ({
   ...await importOriginal<typeof import("@/lib/alarm")>(),
@@ -13,6 +13,30 @@ describe("Requested timer rules", () => {
   beforeEach(() => { vi.useFakeTimers(); vi.clearAllMocks(); removePage("/x"); });
   afterEach(() => { vi.useRealTimers(); });
   it("uses a 20-minute panic interval", () => { expect(PANIC_DEFAULT.minutes).toBe(20); });
+  it("starts panic once and does not restart it on navigation", () => {
+    ensurePanicStarted(PANIC_DEFAULT);
+    expect(getState().timers["panic"]?.endAt).toBe(Date.now() + 20 * 60000);
+    stop("panic"); ensurePanicStarted(PANIC_DEFAULT);
+    expect(getState().timers["panic"]?.endAt).toBeNull();
+    removePage("/");
+  });
+  it("provides the requested quick presets with repeating grave sound and auto-delete", () => {
+    expect(QUICK_DEFAULTS.map(({ label, minutes, sound, repeat, autoDelete }) => [label, minutes, sound, repeat, autoDelete])).toEqual([
+      ["Covid", 15, "pulso", true, true], ["VSR", 15, "pulso", true, true], ["Influenza", 15, "pulso", true, true], ["Dengue NS1", 15, "pulso", true, true], ["Streptococcus", 10, "pulso", true, true],
+    ]);
+  });
+  it("allows a background midnight check during the first five minutes only", () => {
+    expect(isMidnight(new Date(2026, 10, 7, 0, 4))).toBe(true);
+    expect(isMidnight(new Date(2026, 10, 7, 0, 5))).toBe(false);
+  });
+  it("starts the next stain timer one minute after completion", () => {
+    ensure("chain-first", { label: "Corante", page: "/x", minutes: 3, sound: "bip", repeat: false, next: "chain-next" });
+    ensure("chain-next", { label: "Tampão", page: "/x", minutes: 5, sound: "bip", repeat: false });
+    start("chain-first"); vi.advanceTimersByTime(180000);
+    expect(getState().timers["chain-next"]?.endAt).toBeNull();
+    vi.advanceTimersByTime(60000);
+    expect(getState().timers["chain-next"]?.endAt).toBe(Date.now() + 300000);
+  });
   it("provides Leishman with Corante at 3 minutes and Tampão at 5", () => {
     expect(STAIN_DEFAULTS[0]?.timers.map((t) => [t.label, t.minutes])).toEqual([["Corante", 3], ["Tampão", 5]]);
   });

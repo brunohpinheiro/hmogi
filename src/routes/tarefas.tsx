@@ -59,7 +59,8 @@ function Page() {
     e.preventDefault();
     if (!f.desc.trim()) return;
     if (f.repeat === "days" && !f.days.length) return;
-    const data = { ...f, desc: f.desc.trim(), date: f.repeat === "days" ? (f.days.find((d) => d >= today()) ?? f.days[0] ?? f.date) : f.date };
+    const selectedDays = [...f.days].sort();
+    const data = { ...f, days: selectedDays, desc: f.desc.trim(), date: f.repeat === "days" ? (selectedDays.find((d) => d >= today()) ?? selectedDays[0] ?? f.date) : f.date };
     if (f.notify) askNotify();
     if (editing) {
       const next = editTask(list, editing, data);

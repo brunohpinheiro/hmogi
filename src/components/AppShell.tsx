@@ -50,6 +50,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
+            <MinimizedTimers />
             <Button asChild variant="outline" size="icon" aria-label="Estatísticas" title="Estatísticas"><Link to="/estatisticas"><BarChart3 className="h-4 w-4" /></Link></Button>
             <Button variant="outline" onClick={toggle} className="shrink-0 px-2 sm:px-3" aria-label="Plantão noturno" aria-pressed={dark} title="Plantão noturno">
               {dark ? <Sun className="h-4 w-4" /> : <MoonStar className="h-4 w-4" />}
@@ -57,7 +58,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Button>
           </div>
         </div>
-        <div className="mx-auto flex max-w-5xl justify-end px-4 sm:px-6"><MinimizedTimers /></div>
         <nav aria-label="Telas" className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-3 sm:px-6">
           {NAV.map((n) => (
             <Link key={n.to} to={n.to} activeOptions={{ exact: true }}
@@ -81,7 +81,7 @@ function MinimizedTimers() {
   const list = Object.values(s.timers).filter((e) => isActive(e) && e.page !== path);
   if (!list.length) return null;
   return (
-    <div aria-label="Timers minimizados" className="mb-2 flex max-w-full gap-1.5 overflow-x-auto">
+    <div aria-label="Timers minimizados" className="flex max-w-[20vw] gap-1.5 overflow-x-auto sm:max-w-[25vw]">
       {list.map((e) => (
         <div key={e.id} className={`flex shrink-0 items-center gap-1 rounded-md border bg-secondary py-0.5 pl-2 pr-0.5 text-xs ${e.ringing ? "text-destructive" : ""}`}>
           <Button variant="ghost" onClick={() => navigate({ to: e.page as "/" })} title={`Abrir ${e.label}`} className="h-6 gap-1.5 px-0 text-xs text-inherit">
