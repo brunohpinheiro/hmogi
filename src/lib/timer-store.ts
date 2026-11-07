@@ -19,6 +19,13 @@ const subs = new Set<() => void>();
 const loops = new Map<string, number>();
 let tick: ReturnType<typeof setInterval> | null = null;
 let flashT: ReturnType<typeof setTimeout> | null = null;
+let panicInitialized = false;
+export function ensurePanicStarted(cfg: TimerCfg) {
+  if (panicInitialized) return;
+  panicInitialized = true;
+  ensure("panic", panicInit(cfg));
+  start("panic");
+}
 
 const emit = () => subs.forEach((f) => f());
 const set = (p: Partial<State>) => { state = { ...state, ...p }; emit(); };
@@ -60,7 +67,7 @@ function ensureTick() {
   tick = setInterval(() => {
     const now = Date.now();
     const running = Object.values(state.timers).filter((e) => e.endAt !== null);
-    if (!running.length) { clearInterval(tick!); tick = null; }
+    if (!running.length && tick !== null) { clearInterval(tick); tick = null; }
     set({ now });
     for (const e of running) if (e.endAt !== null && now >= e.endAt) fire(e, now);
   }, 500);

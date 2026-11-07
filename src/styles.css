@@ -47,6 +47,9 @@
   --color-ring: var(--ring);
   --color-ring-offset-background: var(--background);
   --color-chart-1: var(--chart-1);
+  --color-note: var(--note);
+  --color-note-foreground: var(--note-foreground);
+  --color-note-border: var(--note-border);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
@@ -63,6 +66,9 @@
 
 :root {
   --radius: 0.5rem;
+  --note: oklch(0.97 0.06 100);
+  --note-foreground: oklch(0.32 0.025 100);
+  --note-border: oklch(0.85 0.06 100);
   --font-sans: "Manrope", system-ui, sans-serif;
   --font-serif: "Manrope", system-ui, sans-serif;
   --font-timer: "Manrope", system-ui, sans-serif;
@@ -89,6 +95,9 @@
 }
 
 .dark {
+  --note: oklch(0.28 0.035 100);
+  --note-foreground: oklch(0.94 0.025 100);
+  --note-border: oklch(0.42 0.04 100);
   --background: oklch(0.12 0 0);
   --foreground: oklch(0.94 0 0);
   --card: oklch(0.17 0 0);

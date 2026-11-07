@@ -10,3 +10,5 @@
 <!-- LOVABLE:END -->
 
 - Timer presets live in the browser-safe alarm module with deterministic IDs, so defaults can be tested without rendering routes and remain stable during hydration.
+- Shared countdown initialization belongs to the browser-safe timer store and runs once per page session, so navigation cannot restart a stopped countdown.
+- Quick notes use a browser cookie shared across routes; statistics reuse the existing browser history and split merged labels per name, keeping this device-only app independent of hosted services.

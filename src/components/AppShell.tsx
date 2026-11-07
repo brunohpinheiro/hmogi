@@ -1,11 +1,11 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { MoonStar, Pause, Play, Sun } from "lucide-react";
+import { BarChart3, Hospital, MoonStar, Pause, Play, Sun } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import logo from "@/assets/logo.png.asset.json";
+import { QuickNote } from "@/components/QuickNote";
 import { Button } from "@/components/ui/button";
-import { fmt, isMidnight, isNightHour, playLaugh, readCookie, writeCookie } from "@/lib/alarm";
+import { ensureAudio, fmt, isMidnight, isNightHour, PANIC_DEFAULT, playLaugh, readCookie, writeCookie, type TimerCfg } from "@/lib/alarm";
 import { useTaskWatcher } from "@/lib/tasks";
-import { dismiss, isActive, pause, remainingOf, resume, useTimers } from "@/lib/timer-store";
+import { dismiss, ensurePanicStarted, isActive, pause, remainingOf, resume, useTimers } from "@/lib/timer-store";
 
 const NAV = [
   { to: "/", label: "Resultados pânico" },
@@ -23,6 +23,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   const toggle = () => { setDark(!dark); writeCookie("panico_dark", !dark); };
   useTaskWatcher();
   useEffect(() => {
+    ensurePanicStarted({ ...PANIC_DEFAULT, ...readCookie<Partial<TimerCfg>>("panico_cfg", {}) });
+    const unlock = () => { ensureAudio(); };
+    window.addEventListener("pointerdown", unlock, { once: true });
+    window.addEventListener("keydown", unlock, { once: true });
+    return () => { window.removeEventListener("pointerdown", unlock); window.removeEventListener("keydown", unlock); };
+  }, []);
+  useEffect(() => {
     const id = setInterval(() => {
       const d = new Date(), key = d.toLocaleDateString("sv-SE");
       if (isMidnight(d) && localStorage.getItem("midnight_laugh") !== key) { localStorage.setItem("midnight_laugh", key); playLaugh(); }
@@ -37,19 +44,20 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="border-b bg-card">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-5 sm:gap-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-            <img src={logo.url} alt="Alliança" className="h-10 w-auto shrink-0 dark:brightness-0 dark:invert sm:h-12" />
+            <Hospital aria-label="Hospital" className="h-10 w-10 shrink-0 text-accent sm:h-12 sm:w-12" />
             <div className="min-w-0 border-l pl-3 sm:pl-4">
               <h1 className="text-lg font-bold text-primary sm:text-xl">Núcleo Técnico Hospitalar</h1>
             </div>
           </div>
-          <div className="flex min-w-0 items-center gap-2">
-            <MinimizedTimers />
+          <div className="flex shrink-0 items-center gap-2">
+            <Button asChild variant="outline" size="icon" aria-label="Estatísticas" title="Estatísticas"><Link to="/estatisticas"><BarChart3 className="h-4 w-4" /></Link></Button>
             <Button variant="outline" onClick={toggle} className="shrink-0 px-2 sm:px-3" aria-label="Plantão noturno" aria-pressed={dark} title="Plantão noturno">
               {dark ? <Sun className="h-4 w-4" /> : <MoonStar className="h-4 w-4" />}
               <span className="hidden sm:inline">Plantão noturno</span>
             </Button>
           </div>
         </div>
+        <div className="mx-auto flex max-w-5xl justify-end px-4 sm:px-6"><MinimizedTimers /></div>
         <nav aria-label="Telas" className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-3 sm:px-6">
           {NAV.map((n) => (
             <Link key={n.to} to={n.to} activeOptions={{ exact: true }}
@@ -61,6 +69,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
       </header>
       {children}
+      <QuickNote />
     </div>
   );
 }
@@ -72,15 +81,15 @@ function MinimizedTimers() {
   const list = Object.values(s.timers).filter((e) => isActive(e) && e.page !== path);
   if (!list.length) return null;
   return (
-    <div aria-label="Timers minimizados" className="flex max-w-[45vw] gap-1.5 overflow-x-auto">
+    <div aria-label="Timers minimizados" className="mb-2 flex max-w-full gap-1.5 overflow-x-auto">
       {list.map((e) => (
-        <div key={e.id} className={`flex shrink-0 items-center gap-1 rounded-md border bg-secondary py-0.5 pl-2 pr-0.5 text-xs ${e.ringing ? "animate-panic border-destructive" : ""}`}>
-          <button type="button" onClick={() => navigate({ to: e.page as "/" })} title={`Abrir ${e.label}`} className="flex items-center gap-1.5">
+        <div key={e.id} className={`flex shrink-0 items-center gap-1 rounded-md border bg-secondary py-0.5 pl-2 pr-0.5 text-xs ${e.ringing ? "text-destructive" : ""}`}>
+          <Button variant="ghost" onClick={() => navigate({ to: e.page as "/" })} title={`Abrir ${e.label}`} className="h-6 gap-1.5 px-0 text-xs text-inherit">
             <span className="max-w-24 truncate font-medium">{e.label}</span>
-            <span className="tabular-nums text-muted-foreground">{fmt(remainingOf(e, s.now))}</span>
-          </button>
+            <span className={`tabular-nums ${e.ringing ? "text-destructive" : "text-muted-foreground"}`}>{fmt(remainingOf(e, s.now))}</span>
+          </Button>
           {e.ringing ? (
-            <Button variant="destructive" size="sm" className="h-6 px-1.5 text-[11px]" onClick={() => dismiss(e.id)}>Dispensar</Button>
+            <Button variant="ghost" size="sm" className="h-6 px-1.5 text-[11px] text-destructive" onClick={() => dismiss(e.id)}>Dispensar</Button>
           ) : e.endAt !== null ? (
             <Button variant="ghost" size="icon" className="h-6 w-6" aria-label={`Pausar ${e.label}`} onClick={() => pause(e.id)}><Pause className="h-3 w-3" /></Button>
           ) : (
@@ -94,8 +103,8 @@ function MinimizedTimers() {
 
 export function FlashBanner({ text }: { text: string }) {
   return (
-    <div className="fixed inset-x-0 top-24 z-50 flex justify-center px-4">
-      <div className="animate-panic rounded-lg bg-destructive px-10 py-6 text-center text-2xl font-bold text-destructive-foreground shadow-2xl sm:text-4xl">
+    <div role="status" className="pointer-events-none fixed inset-x-0 top-4 z-50 flex justify-center px-4">
+      <div className="rounded-md border border-accent/40 bg-card px-5 py-3 text-center text-sm font-semibold text-foreground shadow-sm">
         {text}
       </div>
     </div>

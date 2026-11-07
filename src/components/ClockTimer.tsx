@@ -68,11 +68,11 @@ export function ClockTimer({ id, page, label, cfg, onChange, onRename, onRemove,
             <Button variant="outline" size="icon" onClick={t.stop} disabled={t.pristine} aria-label="Parar" title="Parar"><Square className="h-4 w-4" /></Button>
           </>
         )}
-        <Button variant="outline" size="icon" onClick={() => setEdit(!edit)} aria-label="Configurar" title="Configurar timer" aria-expanded={edit} className={edit ? "bg-secondary" : ""}>
+        {!t.e.ringing && <Button variant="outline" size="icon" onClick={() => setEdit(!edit)} aria-label="Configurar" title="Configurar timer" aria-expanded={edit} className={edit ? "bg-secondary" : ""}>
           <Settings2 className="h-4 w-4" />
-        </Button>
+        </Button>}
       </div>
-      {edit && (
+      {edit && !t.e.ringing && (
         <div className="mt-4 w-full space-y-2 border-t pt-3 text-sm">
           <label className="flex items-center justify-between gap-2">
             <span className="text-xs uppercase tracking-wide text-muted-foreground">Minutos</span>
