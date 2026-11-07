@@ -28,7 +28,13 @@ export function ensurePanicStarted(cfg: TimerCfg) {
 }
 
 const emit = () => subs.forEach((f) => f());
-const set = (p: Partial<State>) => { state = { ...state, ...p }; emit(); };
+const set = (p: Partial<State>) => {
+  state = { ...state, ...p };
+  if (tick !== null && !Object.values(state.timers).some((e) => e.endAt !== null)) {
+    clearInterval(tick); tick = null;
+  }
+  emit();
+};
 const patch = (id: string, p: Partial<Entry>) => {
   const e = state.timers[id]; if (!e) return;
   set({ timers: { ...state.timers, [id]: { ...e, ...p } } });

@@ -37,7 +37,7 @@ function Index() {
     <AppShell>
       <main className="mx-auto max-w-3xl space-y-4 px-6 py-8">
         <section className="relative overflow-hidden rounded-2xl border-2 border-accent/40 bg-card px-6 py-12 text-center shadow-2xl ring-4 ring-accent/10 sm:py-16">
-          <div className="absolute inset-x-0 top-0 h-2.5 animate-bar-pulse bg-gradient-to-r from-primary via-accent to-primary" />
+          <div className="absolute inset-x-0 top-0 h-2.5 animate-bar-pulse bg-accent" />
           <p className="text-sm font-semibold uppercase tracking-[0.3em] text-muted-foreground">
             {t.running ? "Próximo alerta em" : t.paused ? "Timer pausado" : "Timer parado"}
           </p>
