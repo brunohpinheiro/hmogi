@@ -53,8 +53,7 @@ function fire(e: Entry, now: number) {
   if (e.repeat) { stopLoop(e.id); loops.set(e.id, window.setInterval(() => playSound(e.sound), d + 700)); }
   if (e.next) { const n = e.next; setTimeout(() => { const t = state.timers[n]; if (t && isPristine(t)) start(n); }, 60000); }
   if (e.autoRestart) {
-    // Periodic timers (panic) keep counting; nobody has to dismiss a single-play alert, so count it now.
-    if (!e.repeat) recordStat({ label: e.label, minutes: e.minutes, page: e.page, at: now });
+    // Periodic single-play alerts keep counting, but statistics count dismissals only.
     patch(e.id, { endAt: now + e.minutes * 60000, startedAt: now, ringing: e.repeat });
   } else {
     // Every other timer waits for "Dispensar", whether or not the sound repeats.

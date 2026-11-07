@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { notify, playSound, readCookie, writeCookie } from "@/lib/alarm";
 
 export type Repeat = "none" | "daily" | "weekly" | "monthly" | "days";
-export type Task = { id: string; desc: string; date: string; time: string; notify: boolean; sound: string; done: boolean; fired: boolean; repeat?: Repeat; days?: string[] };
+export type Task = { id: string; desc: string; date: string; time: string; notify: boolean; sound: string; done: boolean; fired: boolean; repeat?: Repeat; days?: string[]; anchor?: string };
 export const REPEAT_LABELS: Record<Repeat, string> = { none: "Não repetir", daily: "Diariamente", weekly: "Semanalmente", monthly: "Mensalmente", days: "Dias escolhidos" };
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -16,10 +16,10 @@ export function occursOn(t: Task, day: string): boolean {
   if (!t.date) return false;
   if (r === "none") return t.date === day;
   if (day < t.date) return false;
-  const a = parse(t.date), b = parse(day);
+  const a = parse(t.anchor ?? t.date), b = parse(day);
   if (r === "daily") return true;
   if (r === "weekly") return a.getDay() === b.getDay();
-  return a.getDate() === b.getDate();
+  return Math.min(a.getDate(), new Date(b.getFullYear(), b.getMonth() + 1, 0).getDate()) === b.getDate();
 }
 
 /** Next occurrence date after `from` (YYYY-MM-DD), or null when the task does not repeat any more. */
@@ -30,7 +30,7 @@ export function nextDate(t: Task, from: string): string | null {
   const d = parse(from);
   if (r === "daily") d.setDate(d.getDate() + 1);
   else if (r === "weekly") d.setDate(d.getDate() + 7);
-  else { const day = parse(t.date).getDate(); d.setDate(1); d.setMonth(d.getMonth() + 1); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); }
+  else { const day = parse(t.anchor ?? t.date).getDate(); d.setDate(1); d.setMonth(d.getMonth() + 1); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); }
   return key(d);
 }
 
@@ -38,7 +38,7 @@ export function nextDate(t: Task, from: string): string | null {
 export function afterFire(t: Task, now: number): Task {
   let date: string | null = t.date;
   do { date = date ? nextDate(t, date) : null; } while (date && new Date(`${date}T${t.time || "00:00"}`).getTime() <= now);
-  return date ? { ...t, date, fired: false } : { ...t, fired: true };
+  return date ? { ...t, anchor: t.anchor ?? t.date, date, fired: false } : { ...t, fired: true };
 }
 const KEY = "panico_tarefas";
 const EVT = "tarefas-change";
@@ -57,7 +57,8 @@ export function editTask(list: Task[], id: string, p: TaskPatch): Task[] {
   return list.map((t) => {
     if (t.id !== id) return t;
     const next: Task = { ...t, ...p, desc: p.desc.trim() };
-    return { ...next, fired: next.date === t.date && next.time === t.time ? t.fired : false };
+    const changed = next.date !== t.date || next.time !== t.time || next.repeat !== t.repeat || JSON.stringify(next.days) !== JSON.stringify(t.days);
+    return { ...next, anchor: next.date !== t.date ? next.date : t.anchor ?? t.date, fired: changed ? false : t.fired };
   });
 }
 
