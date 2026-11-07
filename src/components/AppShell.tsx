@@ -18,7 +18,11 @@ const NAV = [
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [dark, setDark] = useState(false);
-  useEffect(() => { setDark(isNightHour(new Date()) || readCookie("panico_dark", false)); }, []);
+  useEffect(() => {
+    // Manual choice wins; only fall back to the night-hour auto when the user never toggled.
+    const manual = readCookie<boolean | null>("panico_dark", null);
+    setDark(manual ?? isNightHour(new Date()));
+  }, []);
   useEffect(() => { document.documentElement.classList.toggle("dark", dark); }, [dark]);
   const toggle = () => { setDark(!dark); writeCookie("panico_dark", !dark); };
   useTaskWatcher();
