@@ -1,7 +1,7 @@
 import { Minus, Pause, Play, Settings2, Square } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { fmt, playSound, soundsFor, type TimerCfg } from "@/lib/alarm";
+import { fmt, groupNames, playSound, soundsFor, type TimerCfg } from "@/lib/alarm";
 import { useTimer } from "@/lib/timer-store";
 
 type Props = {
@@ -14,9 +14,11 @@ type Props = {
   onRemove?: () => void;
   /** Timer to start automatically 1 minute after this one ends. */
   next?: string | undefined;
+  /** Show names as a bullet list under the clock (quick tests). */
+  namesBelow?: boolean;
 };
 
-export function ClockTimer({ id, page, label, cfg, onChange, onRename, onRemove, next }: Props) {
+export function ClockTimer({ id, page, label, cfg, onChange, onRename, onRemove, next, namesBelow }: Props) {
   const t = useTimer(id, { label, page, minutes: cfg.minutes, sound: cfg.sound, repeat: cfg.repeat, autoDelete: !!cfg.autoDelete, next });
   const [edit, setEdit] = useState(false);
   const R = 88, C = 2 * Math.PI * R;
@@ -29,7 +31,7 @@ export function ClockTimer({ id, page, label, cfg, onChange, onRename, onRemove,
           <Minus className="h-4 w-4" />
         </Button>
       )}
-      {onRename ? (
+      {namesBelow ? null : onRename ? (
         <textarea aria-label="Nome do timer" value={label} rows={Math.min(4, Math.max(1, Math.ceil(label.length / (label.length > 40 ? 34 : 24))))}
           onChange={(e) => onRename(e.target.value.replace(/\n/g, " "))}
           className={`mb-3 w-full resize-none overflow-hidden break-words bg-transparent px-6 text-center font-bold leading-tight text-primary outline-none focus:underline ${labelSize(label)}`} />
@@ -53,6 +55,11 @@ export function ClockTimer({ id, page, label, cfg, onChange, onRename, onRemove,
           {!t.pristine && <span className="text-[10px] tabular-nums text-muted-foreground">{fmt(t.total)}</span>}
         </div>
       </div>
+      {namesBelow && (
+        <ul aria-label="Testes" className="mt-3 w-full list-disc space-y-0.5 pl-8 text-sm font-semibold text-primary">
+          {groupNames(label).map((n) => <li key={n} className="break-words">{n}</li>)}
+        </ul>
+      )}
       <div className="mt-4 flex flex-wrap justify-center gap-2">
         {t.e.ringing ? (
           <Button variant="destructive" onClick={t.dismiss}>Dispensar</Button>

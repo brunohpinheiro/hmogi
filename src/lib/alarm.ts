@@ -1,6 +1,5 @@
 import vozPanico from "@/assets/voz-tela-de-panico.mp3.asset.json";
 import vozTeste from "@/assets/voz-teste-rapido.mp3.asset.json";
-import vozTarefa from "@/assets/voz-tarefa.mp3.asset.json";
 
 export type TimerCfg = { minutes: number; sound: string; repeat: boolean; autoDelete?: boolean };
 
@@ -25,7 +24,6 @@ type SoundDef = { label: string; notes: [number, number][]; type: OscillatorType
 export const SOUNDS: Record<string, SoundDef> = {
   voz_panico: { label: "Aviso por voz", type: "sine", notes: [], url: vozPanico.url, dur: 1.9, page: "/" },
   voz_teste: { label: "Aviso por voz", type: "sine", notes: [], url: vozTeste.url, dur: 1.7, page: "/testes-rapidos" },
-  voz_tarefa: { label: "Aviso por voz", type: "sine", notes: [], url: vozTarefa.url, dur: 0.8, page: "/tarefas" },
   bip: { label: "Bipe hospitalar", type: "sine", notes: [[880, 0.15], [0, 0.1], [880, 0.15], [0, 0.1], [880, 0.15]] },
   sirene: { label: "Sirene", type: "sawtooth", notes: [[600, 0.3], [900, 0.3], [600, 0.3], [900, 0.3]] },
   campainha: { label: "Campainha", type: "triangle", notes: [[1046, 0.25], [784, 0.4]] },
@@ -120,5 +118,16 @@ export function playLaugh() {
   g.gain.setValueAtTime(0.3, t); g.gain.exponentialRampToValueAtTime(0.001, t + 1.2);
   o.connect(g).connect(c.destination); o.start(t); o.stop(t + 1.25);
 }
-/** First minutes after midnight: background tabs only check about once a minute, so a short window avoids missing 00:00. */
-export const isMidnight = (d: Date) => d.getHours() === 0 && d.getMinutes() < 5;
+/** Random laugh moment for a night: between 00:00 and 06:00 of the given day (rand in [0,1)). */
+export function laughTimeFor(day: Date, rand: number): number {
+  const d = new Date(day.getFullYear(), day.getMonth(), day.getDate());
+  return d.getTime() + Math.floor(rand * 6 * 3600000);
+}
+/** Laugh is due once its moment passed, still before 06:00 of that night. */
+export const laughDue = (now: Date, at: number) => now.getTime() >= at && now.getHours() < 6;
+/** Quick-test names merged by repeated clicks: "Covid, Covid, VSR" becomes ["2 Covid", "VSR"]. */
+export function groupNames(label: string): string[] {
+  const counts = new Map<string, number>();
+  for (const n of label.split(",").map((x) => x.trim()).filter(Boolean)) counts.set(n, (counts.get(n) ?? 0) + 1);
+  return [...counts].map(([n, c]) => (c > 1 ? `${c} ${n}` : n));
+}

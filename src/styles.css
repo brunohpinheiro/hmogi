@@ -73,25 +73,25 @@
   --font-serif: "Manrope", system-ui, sans-serif;
   --font-timer: "Manrope", system-ui, sans-serif;
   --font-panic-timer: "Roboto Condensed", "Arial Narrow", sans-serif;
-  --background: oklch(0.975 0.005 240);
-  --foreground: oklch(0.28 0.06 255);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.3 0.08 248);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.28 0.06 255);
+  --card-foreground: oklch(0.3 0.08 248);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.28 0.06 255);
-  --primary: oklch(0.33 0.08 255);
-  --primary-foreground: oklch(0.98 0.005 240);
-  --secondary: oklch(0.93 0.025 240);
-  --secondary-foreground: oklch(0.33 0.08 255);
-  --muted: oklch(0.95 0.01 240);
+  --popover-foreground: oklch(0.3 0.08 248);
+  --primary: oklch(0.456 0.121 247.5);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.95 0.025 245);
+  --secondary-foreground: oklch(0.456 0.121 247.5);
+  --muted: oklch(0.97 0.01 245);
   --muted-foreground: oklch(0.5 0.04 250);
-  --accent: oklch(0.72 0.08 235);
-  --accent-foreground: oklch(0.2 0.05 255);
+  --accent: oklch(0.551 0.139 245.4);
+  --accent-foreground: oklch(1 0 0);
   --destructive: oklch(0.55 0.21 27);
   --destructive-foreground: oklch(0.98 0 0);
   --border: oklch(0.89 0.02 240);
   --input: oklch(0.89 0.02 240);
-  --ring: oklch(0.72 0.08 235);
+  --ring: oklch(0.551 0.139 245.4);
 }
 
 .dark {
@@ -110,13 +110,13 @@
   --secondary-foreground: oklch(0.94 0 0);
   --muted: oklch(0.22 0 0);
   --muted-foreground: oklch(0.68 0 0);
-  --accent: oklch(0.65 0.06 235);
+  --accent: oklch(0.62 0.13 245);
   --accent-foreground: oklch(0.98 0 0);
   --destructive: oklch(0.62 0.2 25);
   --destructive-foreground: oklch(0.98 0 0);
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.65 0.06 235);
+  --ring: oklch(0.62 0.13 245);
 }
 
 @theme inline {

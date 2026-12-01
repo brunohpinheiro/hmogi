@@ -3,15 +3,13 @@ import { BarChart3, Hospital, MoonStar, Pause, Play, Sun } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { QuickNote } from "@/components/QuickNote";
 import { Button } from "@/components/ui/button";
-import { ensureAudio, fmt, isMidnight, isNightHour, PANIC_DEFAULT, playLaugh, readCookie, writeCookie, type TimerCfg } from "@/lib/alarm";
-import { useTaskWatcher } from "@/lib/tasks";
+import { ensureAudio, fmt, groupNames, isNightHour, laughDue, laughTimeFor, PANIC_DEFAULT, playLaugh, readCookie, writeCookie, type TimerCfg } from "@/lib/alarm";
 import { dismiss, ensurePanicStarted, isActive, pause, remainingOf, resume, useTimers } from "@/lib/timer-store";
 
 const NAV = [
   { to: "/", label: "Resultados pânico" },
   { to: "/testes-rapidos", label: "Testes rápidos" },
   { to: "/corantes", label: "Corantes" },
-  { to: "/tarefas", label: "Tarefas" },
   { to: "/calculadora", label: "Calculadora" },
   { to: "/ramais", label: "Ramais" },
 ] as const;
@@ -25,7 +23,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => { document.documentElement.classList.toggle("dark", dark); }, [dark]);
   const toggle = () => { setDark(!dark); writeCookie("panico_dark", !dark); };
-  useTaskWatcher();
   useEffect(() => {
     ensurePanicStarted({ ...PANIC_DEFAULT, ...readCookie<Partial<TimerCfg>>("panico_cfg", {}) });
     const unlock = () => { ensureAudio(); };
@@ -35,9 +32,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => {
     const id = setInterval(() => {
+      // One random moment per night between 00:00 and 06:00, kept in this browser.
       const d = new Date(), key = d.toLocaleDateString("sv-SE");
-      if (isMidnight(d) && localStorage.getItem("midnight_laugh") !== key) { localStorage.setItem("midnight_laugh", key); playLaugh(); }
-    }, 1000);
+      let plan: { day: string; at: number; played?: boolean } | null = null;
+      try { plan = JSON.parse(localStorage.getItem("night_laugh") ?? "null"); } catch { plan = null; }
+      if (!plan || plan.day !== key) { plan = { day: key, at: laughTimeFor(d, Math.random()) }; localStorage.setItem("night_laugh", JSON.stringify(plan)); }
+      if (!plan.played && laughDue(d, plan.at)) { localStorage.setItem("night_laugh", JSON.stringify({ ...plan, played: true })); playLaugh(); }
+    }, 5000);
     return () => clearInterval(id);
   }, []);
   const s = useTimers();
@@ -89,7 +90,7 @@ function MinimizedTimers() {
       {list.map((e) => (
         <div key={e.id} className={`flex shrink-0 items-center gap-1 rounded-md border bg-secondary py-0.5 pl-2 pr-0.5 text-xs ${e.ringing ? "text-destructive" : ""}`}>
           <Button variant="ghost" onClick={() => navigate({ to: e.page as "/" })} title={`Abrir ${e.label}`} className="h-6 gap-1.5 px-0 text-xs text-inherit">
-            <span className="max-w-24 truncate font-medium">{e.label}</span>
+            <span className="max-w-24 truncate font-medium">{groupNames(e.label).join(", ")}</span>
             <span className={`tabular-nums ${e.ringing ? "text-destructive" : "text-muted-foreground"}`}>{fmt(remainingOf(e, s.now))}</span>
           </Button>
           {e.ringing ? (

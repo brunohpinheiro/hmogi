@@ -1,17 +1,13 @@
 # Pedido atual
-- [x] Concluir edição de tarefas (checagem)
-- [x] Ícone de hospital no lugar da logo
-- [x] Risada em segundo plano (sujeita às restrições de áudio do navegador)
-- [x] Tarefas: repetição diária/semanal/mensal/dias escolhidos
-- [x] Botão rápido: excluir após dispensar; novos padrões (Covid, VSR, Influenza, Dengue NS1, Streptococcus)
-- [x] Tela de estatísticas (botão ao lado do plantão noturno)
-- [x] Post-it compartilhado entre telas, salvo neste navegador
-- [x] Barra azul maior e pulsando
-- [x] Pânico inicia ao abrir o site
-- [x] Sons "Aviso por voz" por tela
-- [x] Corantes: ícones pausar/parar e sequência automática (1 min)
-- [x] Ao terminar: só "Dispensar", depois volta ao início
-- [x] Alertas mais sutis; mini alerta só fonte vermelha
+- [x] Plantão noturno: escolha manual prevalece (conferido)
+- [x] Atalhos 1–9 para botões rápidos
+- [x] Botão "Parar" escrito no pânico
+- [x] Risada em horário aleatório 00:00–06:00
+- [x] Anotações em destaque e abertas entre telas
+- [x] Remover Tarefas por completo (repetição nas tarefas descartada)
+- [x] Favicon + mais claro e fino
+- [x] Nomes em tópicos abaixo do relógio, com contagem
+- [x] Cores #005a96, #0277bd, #ffffff
 
 # Concluído antes
-- [x] Timers, menu, corantes, tarefas, calculadora, ramais, calendário, edição de tarefas
+- [x] Timers, menu, corantes, calculadora, ramais, estatísticas, sons por voz

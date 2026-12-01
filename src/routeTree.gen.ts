@@ -14,7 +14,6 @@ import { Route as CalculadoraRouteImport } from './routes/calculadora'
 import { Route as CorantesRouteImport } from './routes/corantes'
 import { Route as EstatisticasRouteImport } from './routes/estatisticas'
 import { Route as RamaisRouteImport } from './routes/ramais'
-import { Route as TarefasRouteImport } from './routes/tarefas'
 import { Route as TestesRapidosRouteImport } from './routes/testes-rapidos'
 
 const IndexRoute = IndexRouteImport.update({
@@ -42,11 +41,6 @@ const RamaisRoute = RamaisRouteImport.update({
   path: '/ramais',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TarefasRoute = TarefasRouteImport.update({
-  id: '/tarefas',
-  path: '/tarefas',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const TestesRapidosRoute = TestesRapidosRouteImport.update({
   id: '/testes-rapidos',
   path: '/testes-rapidos',
@@ -59,7 +53,6 @@ export interface FileRoutesByFullPath {
   '/corantes': typeof CorantesRoute
   '/estatisticas': typeof EstatisticasRoute
   '/ramais': typeof RamaisRoute
-  '/tarefas': typeof TarefasRoute
   '/testes-rapidos': typeof TestesRapidosRoute
 }
 export interface FileRoutesByTo {
@@ -68,7 +61,6 @@ export interface FileRoutesByTo {
   '/corantes': typeof CorantesRoute
   '/estatisticas': typeof EstatisticasRoute
   '/ramais': typeof RamaisRoute
-  '/tarefas': typeof TarefasRoute
   '/testes-rapidos': typeof TestesRapidosRoute
 }
 export interface FileRoutesById {
@@ -78,7 +70,6 @@ export interface FileRoutesById {
   '/corantes': typeof CorantesRoute
   '/estatisticas': typeof EstatisticasRoute
   '/ramais': typeof RamaisRoute
-  '/tarefas': typeof TarefasRoute
   '/testes-rapidos': typeof TestesRapidosRoute
 }
 export interface FileRouteTypes {
@@ -89,7 +80,6 @@ export interface FileRouteTypes {
     | '/corantes'
     | '/estatisticas'
     | '/ramais'
-    | '/tarefas'
     | '/testes-rapidos'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -98,7 +88,6 @@ export interface FileRouteTypes {
     | '/corantes'
     | '/estatisticas'
     | '/ramais'
-    | '/tarefas'
     | '/testes-rapidos'
   id:
     | '__root__'
@@ -107,7 +96,6 @@ export interface FileRouteTypes {
     | '/corantes'
     | '/estatisticas'
     | '/ramais'
-    | '/tarefas'
     | '/testes-rapidos'
   fileRoutesById: FileRoutesById
 }
@@ -117,7 +105,6 @@ export interface RootRouteChildren {
   CorantesRoute: typeof CorantesRoute
   EstatisticasRoute: typeof EstatisticasRoute
   RamaisRoute: typeof RamaisRoute
-  TarefasRoute: typeof TarefasRoute
   TestesRapidosRoute: typeof TestesRapidosRoute
 }
 
@@ -158,13 +145,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RamaisRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/tarefas': {
-      id: '/tarefas'
-      path: '/tarefas'
-      fullPath: '/tarefas'
-      preLoaderRoute: typeof TarefasRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/testes-rapidos': {
       id: '/testes-rapidos'
       path: '/testes-rapidos'
@@ -181,7 +161,6 @@ const rootRouteChildren: RootRouteChildren = {
   CorantesRoute: CorantesRoute,
   EstatisticasRoute: EstatisticasRoute,
   RamaisRoute: RamaisRoute,
-  TarefasRoute: TarefasRoute,
   TestesRapidosRoute: TestesRapidosRoute,
 }
 export const routeTree = rootRouteImport

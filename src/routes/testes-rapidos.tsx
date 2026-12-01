@@ -31,6 +31,18 @@ function Page() {
   const [editing, setEditing] = useState(false);
   useEffect(() => { setPresets(readCookie(COOKIE, QUICK_DEFAULTS)); setLoaded(true); }, []);
   useEffect(() => { if (loaded) writeCookie(COOKIE, presets); }, [presets, loaded]);
+  useEffect(() => {
+    // Number keys (top row or numeric keypad) start the matching quick button.
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (e.ctrlKey || e.metaKey || e.altKey || (el && el.closest("input, textarea, select, [contenteditable=true]"))) return;
+      const n = Number(e.key);
+      const p = Number.isInteger(n) && n >= 1 ? presets[n - 1] : undefined;
+      if (p) { e.preventDefault(); spawnQuick(p, PAGE); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [presets]);
   const s = useTimers();
   const timers = Object.values(s.timers).filter((e) => e.page === PAGE);
 
@@ -50,9 +62,11 @@ function Page() {
           </div>
           <div className="flex flex-wrap gap-2">
             {presets.length === 0 && <p className="text-sm text-muted-foreground">Nenhum botão. Use “Configurar botões” para criar.</p>}
-            {presets.map((p) => (
+            {presets.map((p, i) => (
               <div key={p.id} className="flex items-center">
-                <Button onClick={() => spawnQuick(p, PAGE)} className={editing ? "rounded-r-none" : ""}>{p.label}</Button>
+                <Button onClick={() => spawnQuick(p, PAGE)} className={editing ? "rounded-r-none" : ""} title={i < 9 ? `Atalho: tecla ${i + 1}` : undefined}>
+                  {i < 9 && <kbd className="rounded bg-primary-foreground/20 px-1.5 text-xs tabular-nums">{i + 1}</kbd>}{p.label}
+                </Button>
                 {editing && (
                   <Button variant="outline" size="icon" className="rounded-l-none" aria-label={`Remover botão ${p.label}`} onClick={() => setPresets(presets.filter((x) => x.id !== p.id))}>
                     <X className="h-4 w-4" />
@@ -95,7 +109,7 @@ function Page() {
         </div>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {timers.map((e) => (
-            <ClockTimer key={e.id} id={e.id} page={PAGE} label={e.label} cfg={e}
+            <ClockTimer key={e.id} id={e.id} page={PAGE} label={e.label} cfg={e} namesBelow
               onChange={(c) => update(e.id, c)} onRename={(label) => update(e.id, { label })} onRemove={() => remove(e.id)} />
           ))}
         </div>

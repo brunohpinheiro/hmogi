@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { calc, isMidnight, isNightHour, PANIC_DEFAULT, QUICK_DEFAULTS, playSound, readCookie, STAIN_DEFAULTS, writeCookie } from "@/lib/alarm";
+import { calc, groupNames, laughDue, laughTimeFor, isNightHour, PANIC_DEFAULT, QUICK_DEFAULTS, playSound, readCookie, STAIN_DEFAULTS, writeCookie } from "@/lib/alarm";
 import { dismiss, ensure, ensurePanicStarted, getState, pause, removePage, spawnQuick, start, stop } from "@/lib/timer-store";
 
 vi.mock("@/lib/alarm", async (importOriginal) => ({
@@ -26,8 +26,12 @@ describe("Requested timer rules", () => {
     ]);
   });
   it("allows a background midnight check during the first five minutes only", () => {
-    expect(isMidnight(new Date(2026, 10, 7, 0, 4))).toBe(true);
-    expect(isMidnight(new Date(2026, 10, 7, 0, 5))).toBe(false);
+    const day = new Date(2026, 10, 7, 15, 0);
+    expect(new Date(laughTimeFor(day, 0)).getHours()).toBe(0);
+    expect(new Date(laughTimeFor(day, 0.9999)).getHours()).toBe(5);
+    expect(laughDue(new Date(2026, 10, 7, 3, 0), laughTimeFor(day, 0.4))).toBe(true);
+    expect(laughDue(new Date(2026, 10, 7, 6, 0), laughTimeFor(day, 0.4))).toBe(false);
+    expect(groupNames("Covid, Covid, VSR")).toEqual(["2 Covid", "VSR"]);
   });
   it("starts the next stain timer one minute after completion", () => {
     ensure("chain-first", { label: "Corante", page: "/x", minutes: 3, sound: "bip", repeat: false, next: "chain-next" });

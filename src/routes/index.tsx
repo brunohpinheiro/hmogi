@@ -3,7 +3,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
-import { Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { panicInit, useTimer } from "@/lib/timer-store";
 import { fmt, PANIC_DEFAULT, playSound, readCookie, soundsFor, writeCookie, type TimerCfg } from "@/lib/alarm";
@@ -53,7 +52,7 @@ function Index() {
             ) : !t.running ? (
               <Button onClick={t.start} className="h-auto px-12 py-4 text-lg font-semibold">Iniciar</Button>
             ) : (
-              <Button variant="outline" onClick={t.stop} aria-label="Parar" title="Parar" className="h-auto border-2 px-12 py-4"><Square className="!h-6 !w-6" /></Button>
+              <Button variant="outline" onClick={t.stop} className="h-auto border-2 px-12 py-4 text-lg font-semibold">Parar</Button>
             )}
             {t.e.ringing && (
               <Button variant="destructive" onClick={t.dismiss} className="h-auto px-6 py-4 text-lg font-semibold sm:px-10">Dispensar alarme</Button>
