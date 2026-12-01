@@ -125,6 +125,13 @@ const removeSubs = new Set<(id: string) => void>();
 export const onRemove = (f: (id: string) => void) => { removeSubs.add(f); return () => { removeSubs.delete(f); }; };
 export function removePage(page: string) { Object.values(state.timers).filter((e) => e.page === page).forEach((e) => remove(e.id)); }
 
+/** Dismiss every finished (ringing) timer of a page; returns how many were dismissed. */
+export function dismissRinging(page: string) {
+  const ids = Object.values(state.timers).filter((e) => e.page === page && e.ringing).map((e) => e.id);
+  ids.forEach(dismiss);
+  return ids.length;
+}
+
 /** Quick button click: joins a same-length timer started at most 1 minute ago, otherwise starts a new one. */
 export function spawnQuick(p: QuickPreset, page: string) {
   const now = Date.now();

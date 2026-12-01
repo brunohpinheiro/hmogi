@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { calc, groupNames, laughDue, laughTimeFor, isNightHour, PANIC_DEFAULT, QUICK_DEFAULTS, playSound, readCookie, STAIN_DEFAULTS, writeCookie } from "@/lib/alarm";
-import { dismiss, ensure, ensurePanicStarted, getState, pause, removePage, spawnQuick, start, stop } from "@/lib/timer-store";
+import { dismiss, dismissRinging, ensure, ensurePanicStarted, getState, pause, removePage, spawnQuick, start, stop } from "@/lib/timer-store";
 
 vi.mock("@/lib/alarm", async (importOriginal) => ({
   ...await importOriginal<typeof import("@/lib/alarm")>(),
@@ -99,6 +99,17 @@ describe("Dismiss and auto-delete", () => {
     ensure("e", { label: "E", page: "/y", minutes: 1, sound: "bip", repeat: true, autoDelete: true });
     start("e"); vi.advanceTimersByTime(61000); dismiss("e");
     expect(getState().timers["e"]).toBeUndefined();
+  });
+  it("dismissRinging dismisses only finished timers of that page", () => {
+    ensure("r1", { label: "R1", page: "/y", minutes: 1, sound: "bip", repeat: true });
+    ensure("r2", { label: "R2", page: "/y", minutes: 2, sound: "bip", repeat: true });
+    ensure("r3", { label: "R3", page: "/z", minutes: 1, sound: "bip", repeat: true });
+    start("r1"); start("r2"); start("r3");
+    vi.advanceTimersByTime(61000);
+    expect(dismissRinging("/y")).toBe(1);
+    expect([getState().timers["r1"]?.ringing, getState().timers["r2"]?.endAt !== null, getState().timers["r3"]?.ringing]).toEqual([false, true, true]);
+    expect(dismissRinging("/y")).toBe(0);
+    removePage("/z");
   });
   it("finds sectors by approximate name", async () => {
     const { searchRamais } = await import("@/lib/ramais");

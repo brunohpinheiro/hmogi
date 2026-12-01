@@ -5,7 +5,7 @@ import { AppShell } from "@/components/AppShell";
 import { ClockTimer, SoundPicker } from "@/components/ClockTimer";
 import { Button } from "@/components/ui/button";
 import { QUICK_DEFAULTS, readCookie, uid, writeCookie, type QuickPreset } from "@/lib/alarm";
-import { remove, removePage, spawnQuick, update, useTimers } from "@/lib/timer-store";
+import { dismissRinging, remove, removePage, spawnQuick, update, useTimers } from "@/lib/timer-store";
 
 export const Route = createFileRoute("/testes-rapidos")({
   head: () => ({
@@ -36,6 +36,8 @@ function Page() {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
       if (e.ctrlKey || e.metaKey || e.altKey || (el && el.closest("input, textarea, select, [contenteditable=true]"))) return;
+      // Backspace dismisses the alarm(s) that ended on this screen.
+      if (e.key === "Backspace") { if (dismissRinging(PAGE) > 0) e.preventDefault(); return; }
       const n = Number(e.key);
       const p = Number.isInteger(n) && n >= 1 ? presets[n - 1] : undefined;
       if (p) { e.preventDefault(); spawnQuick(p, PAGE); }
