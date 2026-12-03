@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Plus, Trash2, X } from "lucide-react";
+import { ExternalLink, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { ClockTimer, SoundPicker } from "@/components/ClockTimer";
+import { LotTable } from "@/components/LotTable";
 import { Button } from "@/components/ui/button";
 import { QUICK_DEFAULTS, readCookie, uid, writeCookie, type QuickPreset } from "@/lib/alarm";
 import { dismissRinging, remove, removePage, spawnQuick, update, useTimers } from "@/lib/timer-store";
@@ -23,12 +24,15 @@ export const Route = createFileRoute("/testes-rapidos")({
 
 const PAGE = "/testes-rapidos";
 const COOKIE = "panico_botoes_rapidos_v2";
+const MAPA = "https://docs.google.com/document/d/1Afn3vb12YBrG4_KiRyJyH5C6QVq7lZ-6v9Oryl-ggQk/edit?tab=t.0";
 
 function Page() {
   const [presets, setPresets] = useState<QuickPreset[]>(QUICK_DEFAULTS);
   const [loaded, setLoaded] = useState(false);
   const [form, setForm] = useState({ label: "", minutes: 15, sound: "pulso", repeat: true, autoDelete: true });
   const [editing, setEditing] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null);
+  const blank = { label: "", minutes: 15, sound: "pulso", repeat: true, autoDelete: true };
   useEffect(() => { setPresets(readCookie(COOKIE, QUICK_DEFAULTS)); setLoaded(true); }, []);
   useEffect(() => { if (loaded) writeCookie(COOKIE, presets); }, [presets, loaded]);
   useEffect(() => {
@@ -50,17 +54,25 @@ function Page() {
 
   const addPreset = () => {
     const minutes = Math.max(0.5, form.minutes || 1);
-    setPresets([...presets, { id: uid(), label: form.label.trim() || `${minutes} min`, minutes, sound: form.sound, repeat: form.repeat, autoDelete: form.autoDelete }]);
-    setForm({ ...form, label: "" });
+    const p = { id: editId ?? uid(), label: form.label.trim() || `${minutes} min`, minutes, sound: form.sound, repeat: form.repeat, autoDelete: form.autoDelete };
+    setPresets(editId ? presets.map((x) => (x.id === editId ? p : x)) : [...presets, p]);
+    setEditId(null); setForm(editId ? blank : { ...form, label: "" });
+  };
+  const startEdit = (p: QuickPreset) => {
+    setEditId(p.id); setForm({ label: p.label, minutes: p.minutes, sound: p.sound, repeat: p.repeat, autoDelete: !!p.autoDelete });
   };
 
   return (
     <AppShell>
       <main className="mx-auto max-w-5xl space-y-6 px-6 py-8">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <section className="rounded-lg border bg-card p-4 shadow-sm">
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Botões rápidos</h2>
-            <Button variant="ghost" size="sm" onClick={() => setEditing(!editing)} aria-expanded={editing}>{editing ? "Concluir" : "Configurar botões"}</Button>
+            <div className="flex items-center gap-1">
+              <Button asChild variant="ghost" size="sm" className="text-muted-foreground"><a href={MAPA} target="_blank" rel="noopener noreferrer"><ExternalLink className="h-3.5 w-3.5" /> Mapa de trabalho</a></Button>
+              <Button variant="ghost" size="sm" onClick={() => { setEditing(!editing); setEditId(null); setForm(blank); }} aria-expanded={editing}>{editing ? "Concluir" : "Configurar botões"}</Button>
+            </div>
           </div>
           <div className="flex flex-wrap gap-2">
             {presets.length === 0 && <p className="text-sm text-muted-foreground">Nenhum botão. Use “Configurar botões” para criar.</p>}
@@ -69,6 +81,11 @@ function Page() {
                 <Button onClick={() => spawnQuick(p, PAGE)} className={editing ? "rounded-r-none" : ""} title={i < 9 ? `Atalho: tecla ${i + 1}` : undefined}>
                   {i < 9 && <kbd className="rounded bg-primary-foreground/20 px-1.5 text-xs tabular-nums">{i + 1}</kbd>}{p.label}
                 </Button>
+                {editing && (
+                  <Button variant="outline" size="icon" className="rounded-none border-r-0" aria-label={`Editar botão ${p.label}`} aria-pressed={editId === p.id} onClick={() => startEdit(p)}>
+                    <Pencil className="h-4 w-4" />
+                  </Button>
+                )}
                 {editing && (
                   <Button variant="outline" size="icon" className="rounded-l-none" aria-label={`Remover botão ${p.label}`} onClick={() => setPresets(presets.filter((x) => x.id !== p.id))}>
                     <X className="h-4 w-4" />
@@ -96,10 +113,17 @@ function Page() {
                 <option value="1">Tocar até ser dispensado</option>
               </select>
               <label className="flex items-center gap-2"><input type="checkbox" checked={form.autoDelete} onChange={(e) => setForm({ ...form, autoDelete: e.target.checked })} /> Excluir após dispensar</label>
-              <Button type="submit"><Plus className="h-4 w-4" /> Adicionar botão</Button>
+              {editId ? (
+                <>
+                  <Button type="submit">Salvar botão</Button>
+                  <Button type="button" variant="ghost" onClick={() => { setEditId(null); setForm(blank); }}>Cancelar</Button>
+                </>
+              ) : <Button type="submit"><Plus className="h-4 w-4" /> Adicionar botão</Button>}
             </form>
           )}
         </section>
+        <LotTable />
+        </div>
 
         <div className="flex items-center justify-between">
           <p className="text-sm text-muted-foreground">{timers.length ? `${timers.length} timer(s)` : "Clique em um botão rápido para iniciar um timer."}</p>

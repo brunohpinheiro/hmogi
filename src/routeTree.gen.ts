@@ -15,6 +15,7 @@ import { Route as CorantesRouteImport } from './routes/corantes'
 import { Route as EstatisticasRouteImport } from './routes/estatisticas'
 import { Route as RamaisRouteImport } from './routes/ramais'
 import { Route as TestesRapidosRouteImport } from './routes/testes-rapidos'
+import { Route as UrinaliseRouteImport } from './routes/urinalise'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +47,11 @@ const TestesRapidosRoute = TestesRapidosRouteImport.update({
   path: '/testes-rapidos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UrinaliseRoute = UrinaliseRouteImport.update({
+  id: '/urinalise',
+  path: '/urinalise',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +60,7 @@ export interface FileRoutesByFullPath {
   '/estatisticas': typeof EstatisticasRoute
   '/ramais': typeof RamaisRoute
   '/testes-rapidos': typeof TestesRapidosRoute
+  '/urinalise': typeof UrinaliseRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -62,6 +69,7 @@ export interface FileRoutesByTo {
   '/estatisticas': typeof EstatisticasRoute
   '/ramais': typeof RamaisRoute
   '/testes-rapidos': typeof TestesRapidosRoute
+  '/urinalise': typeof UrinaliseRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -71,6 +79,7 @@ export interface FileRoutesById {
   '/estatisticas': typeof EstatisticasRoute
   '/ramais': typeof RamaisRoute
   '/testes-rapidos': typeof TestesRapidosRoute
+  '/urinalise': typeof UrinaliseRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -81,6 +90,7 @@ export interface FileRouteTypes {
     | '/estatisticas'
     | '/ramais'
     | '/testes-rapidos'
+    | '/urinalise'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -89,6 +99,7 @@ export interface FileRouteTypes {
     | '/estatisticas'
     | '/ramais'
     | '/testes-rapidos'
+    | '/urinalise'
   id:
     | '__root__'
     | '/'
@@ -97,6 +108,7 @@ export interface FileRouteTypes {
     | '/estatisticas'
     | '/ramais'
     | '/testes-rapidos'
+    | '/urinalise'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -106,6 +118,7 @@ export interface RootRouteChildren {
   EstatisticasRoute: typeof EstatisticasRoute
   RamaisRoute: typeof RamaisRoute
   TestesRapidosRoute: typeof TestesRapidosRoute
+  UrinaliseRoute: typeof UrinaliseRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -152,6 +165,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TestesRapidosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/urinalise': {
+      id: '/urinalise'
+      path: '/urinalise'
+      fullPath: '/urinalise'
+      preLoaderRoute: typeof UrinaliseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -162,6 +182,7 @@ const rootRouteChildren: RootRouteChildren = {
   EstatisticasRoute: EstatisticasRoute,
   RamaisRoute: RamaisRoute,
   TestesRapidosRoute: TestesRapidosRoute,
+  UrinaliseRoute: UrinaliseRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

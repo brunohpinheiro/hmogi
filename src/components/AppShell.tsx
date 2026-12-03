@@ -11,6 +11,7 @@ const NAV = [
   { to: "/testes-rapidos", label: "Testes rápidos" },
   { to: "/corantes", label: "Corantes" },
   { to: "/calculadora", label: "Calculadora" },
+  { to: "/urinalise", label: "Urinálise" },
   { to: "/ramais", label: "Ramais" },
 ] as const;
 
