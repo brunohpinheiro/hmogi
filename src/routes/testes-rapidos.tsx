@@ -66,7 +66,8 @@ function Page() {
     <AppShell>
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
         <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_28rem] lg:items-start">
-        <section className="min-w-0 rounded-lg border bg-card p-4 shadow-sm">
+        <section className="min-w-0 space-y-6" aria-label="Botões rápidos e timers ativos">
+          <div>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Botões rápidos</h2>
             <div className="flex flex-wrap items-center gap-1">
@@ -121,11 +122,8 @@ function Page() {
               ) : <Button type="submit"><Plus className="h-4 w-4" /> Adicionar botão</Button>}
             </form>
           )}
-        </section>
-        <LotTable />
-        </div>
-
-        <section className="min-w-0 rounded-lg border bg-card p-4 shadow-sm">
+          </div>
+          <div className="border-t pt-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
               Timers ativos
@@ -140,14 +138,17 @@ function Page() {
           {timers.length === 0 ? (
             <p className="text-sm text-muted-foreground">Clique em um botão rápido para iniciar um timer.</p>
           ) : (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-5 sm:grid-cols-2">
               {timers.map((e) => (
                 <ClockTimer key={e.id} id={e.id} page={PAGE} label={e.label} cfg={e} namesBelow
                   onChange={(c) => update(e.id, c)} onRename={(label) => update(e.id, { label })} onRemove={() => remove(e.id)} />
               ))}
             </div>
           )}
+          </div>
         </section>
+        <LotTable />
+        </div>
       </main>
     </AppShell>
   );
