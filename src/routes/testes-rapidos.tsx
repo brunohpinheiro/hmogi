@@ -125,20 +125,29 @@ function Page() {
         <LotTable />
         </div>
 
-        <div className="flex items-center justify-between">
-          <p className="text-sm text-muted-foreground">{timers.length ? `${timers.length} timer(s)` : "Clique em um botão rápido para iniciar um timer."}</p>
-          {timers.length > 0 && (
-            <Button variant="outline" onClick={() => { if (confirm("Remover todos os timers?")) removePage(PAGE); }}>
-              <Trash2 className="h-4 w-4" /> Remover todos
-            </Button>
+        <section className="min-w-0 rounded-lg border bg-card p-4 shadow-sm">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+              Timers ativos
+              {timers.length > 0 && <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-medium tabular-nums text-primary">{timers.length}</span>}
+            </h2>
+            {timers.length > 0 && (
+              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-destructive" onClick={() => { if (confirm("Remover todos os timers?")) removePage(PAGE); }}>
+                <Trash2 className="h-4 w-4" /> Remover todos
+              </Button>
+            )}
+          </div>
+          {timers.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Clique em um botão rápido para iniciar um timer.</p>
+          ) : (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {timers.map((e) => (
+                <ClockTimer key={e.id} id={e.id} page={PAGE} label={e.label} cfg={e} namesBelow
+                  onChange={(c) => update(e.id, c)} onRename={(label) => update(e.id, { label })} onRemove={() => remove(e.id)} />
+              ))}
+            </div>
           )}
-        </div>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {timers.map((e) => (
-            <ClockTimer key={e.id} id={e.id} page={PAGE} label={e.label} cfg={e} namesBelow
-              onChange={(c) => update(e.id, c)} onRename={(label) => update(e.id, { label })} onRemove={() => remove(e.id)} />
-          ))}
-        </div>
+        </section>
       </main>
     </AppShell>
   );
