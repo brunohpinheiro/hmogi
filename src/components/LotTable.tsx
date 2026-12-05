@@ -2,6 +2,7 @@ import { Plus, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { readCookie, writeCookie } from "@/lib/alarm";
+import { maskDate } from "@/lib/date-mask";
 
 type Row = { teste: string; lote: string; validade: string };
 const COOKIE = "testes_lotes_v1";
@@ -24,8 +25,8 @@ export function LotTable() {
             <tr key={i} className="border-t">
               <td><input aria-label={`Teste linha ${i + 1}`} className={`${cell} font-medium`} value={r.teste} onChange={(e) => set(i, { teste: e.target.value })} /></td>
               <td><input aria-label={`Lote linha ${i + 1}`} className={cell} value={r.lote} onChange={(e) => set(i, { lote: e.target.value })} /></td>
-              <td><input aria-label={`Validade linha ${i + 1}`} className={cell} value={r.validade} placeholder="dd/mm/aaaa" onChange={(e) => set(i, { validade: e.target.value })} /></td>
-              <td>{i >= 5 && <Button variant="ghost" size="icon" aria-label={`Remover linha ${i + 1}`} className="h-7 w-7 text-muted-foreground" onClick={() => setRows(rows.filter((_, j) => j !== i))}><X className="h-3 w-3" /></Button>}</td>
+              <td><input aria-label={`Validade linha ${i + 1}`} className={cell} value={r.validade} placeholder="dd/mm/aaaa" inputMode="numeric" onChange={(e) => set(i, { validade: maskDate(e.target.value) })} /></td>
+              <td><Button variant="ghost" size="icon" aria-label={`Remover linha ${i + 1}`} className="h-7 w-7 text-muted-foreground" onClick={() => setRows(rows.filter((_, j) => j !== i))}><X className="h-3 w-3" /></Button></td>
             </tr>
           ))}
         </tbody>
