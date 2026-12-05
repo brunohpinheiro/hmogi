@@ -57,8 +57,8 @@ function Page() {
             autoFocus
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar setor..."
-            aria-label="Buscar setor"
+            placeholder="Buscar setor ou ramal..."
+            aria-label="Buscar setor ou ramal"
             className="w-full rounded-lg border bg-card py-3 pl-10 pr-3 text-base shadow-sm outline-none focus:border-accent"
           />
         </label>

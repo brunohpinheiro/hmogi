@@ -1,20 +1,13 @@
 import vozPanico from "@/assets/voz-tela-de-panico.mp3.asset.json";
 import vozTeste from "@/assets/voz-teste-rapido.mp3.asset.json";
 
-export type TimerCfg = { minutes: number; sound: string; repeat: boolean; autoDelete?: boolean };
+export type TimerCfg = { minutes: number; sound: string; repeat: boolean; autoDelete?: boolean; autoStart?: boolean };
 
-export const PANIC_DEFAULT: TimerCfg = { minutes: 20, sound: "bip", repeat: false };
+export const PANIC_DEFAULT: TimerCfg = { minutes: 20, sound: "bip", repeat: false, autoStart: true };
 export type QuickPreset = TimerCfg & { id: string; label: string };
 const qp = (label: string, minutes: number): QuickPreset => ({ id: `q-${label.toLowerCase().replace(/\W+/g, "-")}`, label, minutes, sound: "pulso", repeat: true, autoDelete: true });
 export const QUICK_DEFAULTS: QuickPreset[] = [qp("Covid", 15), qp("VSR", 15), qp("Influenza", 15), qp("Dengue NS1", 15), qp("Streptococcus", 10)];
 export const isNightHour = (d: Date) => d.getHours() >= 19 || d.getHours() < 6;
-export function calc(a: number, op: string, b: number): number | null {
-  if (op === "+") return a + b;
-  if (op === "-") return a - b;
-  if (op === "×") return a * b;
-  if (op === "÷") return b === 0 ? null : a / b;
-  return null;
-}
 export const STAIN_DEFAULTS = [{ id: "leishman", name: "Leishman", timers: [
   { id: "leishman-corante", label: "Corante", minutes: 3, sound: "bip", repeat: false },
   { id: "leishman-tampao", label: "Tampão", minutes: 5, sound: "bip", repeat: false },
@@ -125,6 +118,7 @@ export function laughTimeFor(day: Date, rand: number): number {
 }
 /** Laugh is due once its moment passed, still before 06:00 of that night. */
 export const laughDue = (now: Date, at: number) => now.getTime() >= at && now.getHours() < 6;
+export const nightLaughDue = (now: Date, at: number, enabled: boolean) => enabled && laughDue(now, at);
 /** Quick-test names merged by repeated clicks: "Covid, Covid, VSR" becomes ["2 Covid", "VSR"]. */
 export function groupNames(label: string): string[] {
   const counts = new Map<string, number>();

@@ -10,6 +10,7 @@ export const URINE_DEFAULTS: Counter[] = [
 ];
 
 const CROSS = ["", "+ (Raras)", "++ (Moderadas)", "+++ (Numerosas)"];
+export const resetCounters = (counters: Counter[]): Counter[] => counters.map((c) => ({ ...c, value: 0 }));
 
 /** One press: numbers count up, crosses stop at +++, lists step to the next item (wrapping). */
 export function bump(c: Counter): Counter {

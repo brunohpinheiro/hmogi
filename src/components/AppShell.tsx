@@ -3,14 +3,13 @@ import { BarChart3, Hospital, MoonStar, Pause, Play, Sun } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { QuickNote } from "@/components/QuickNote";
 import { Button } from "@/components/ui/button";
-import { ensureAudio, fmt, groupNames, isNightHour, laughDue, laughTimeFor, PANIC_DEFAULT, playLaugh, readCookie, writeCookie, type TimerCfg } from "@/lib/alarm";
+import { ensureAudio, fmt, groupNames, isNightHour, nightLaughDue, laughTimeFor, PANIC_DEFAULT, playLaugh, readCookie, writeCookie, type TimerCfg } from "@/lib/alarm";
 import { dismiss, ensurePanicStarted, isActive, pause, remainingOf, resume, useTimers } from "@/lib/timer-store";
 
 const NAV = [
   { to: "/", label: "Resultados pânico" },
   { to: "/testes-rapidos", label: "Testes rápidos" },
   { to: "/corantes", label: "Corantes" },
-  { to: "/calculadora", label: "Calculadora" },
   { to: "/urinalise", label: "Urinálise" },
   { to: "/ramais", label: "Ramais" },
 ] as const;
@@ -38,7 +37,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       let plan: { day: string; at: number; played?: boolean } | null = null;
       try { plan = JSON.parse(localStorage.getItem("night_laugh") ?? "null"); } catch { plan = null; }
       if (!plan || plan.day !== key) { plan = { day: key, at: laughTimeFor(d, Math.random()) }; localStorage.setItem("night_laugh", JSON.stringify(plan)); }
-      if (!plan.played && laughDue(d, plan.at)) { localStorage.setItem("night_laugh", JSON.stringify({ ...plan, played: true })); playLaugh(); }
+      if (!plan.played && nightLaughDue(d, plan.at, readCookie<boolean>("night_laugh_enabled", true))) { localStorage.setItem("night_laugh", JSON.stringify({ ...plan, played: true })); playLaugh(); }
     }, 5000);
     return () => clearInterval(id);
   }, []);

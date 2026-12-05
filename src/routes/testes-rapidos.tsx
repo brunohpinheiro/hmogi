@@ -64,12 +64,12 @@ function Page() {
 
   return (
     <AppShell>
-      <main className="mx-auto max-w-5xl space-y-6 px-6 py-8">
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-        <section className="rounded-lg border bg-card p-4 shadow-sm">
-          <div className="mb-3 flex items-center justify-between gap-2">
+      <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
+        <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_28rem] lg:items-start">
+        <section className="min-w-0 rounded-lg border bg-card p-4 shadow-sm">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Botões rápidos</h2>
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1">
               <Button asChild variant="ghost" size="sm" className="text-muted-foreground"><a href={MAPA} target="_blank" rel="noopener noreferrer"><ExternalLink className="h-3.5 w-3.5" /> Mapa de trabalho</a></Button>
               <Button variant="ghost" size="sm" onClick={() => { setEditing(!editing); setEditId(null); setForm(blank); }} aria-expanded={editing}>{editing ? "Concluir" : "Configurar botões"}</Button>
             </div>

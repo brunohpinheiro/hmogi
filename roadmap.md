@@ -1,4 +1,11 @@
 # Pedido atual
+- [x] Ampliar tabela de testes rápidos
+- [x] Remover calculadora por completo
+- [x] Buscar ramais pelo número
+- [x] Seletor de início automático do pânico
+- [x] Backspace zera as contagens e células contadas na Urinálise, preservando configurações
+- [x] Controle da risada noturna recolhido em Opções adicionais, salvo no navegador
+- [x] Testar alterações no navegador (computador e celular) e testes automáticos: 36 passaram
 - [x] Backspace dispensa alarmes encerrados em Testes rápidos (testado)
 - [x] Editar botões rápidos
 - [x] Botão "Mapa de trabalho"
@@ -6,4 +13,4 @@
 - [x] Tabela Teste/Lote/Validade em Testes rápidos
 
 # Concluído antes
-- [x] Timers, menu, corantes, calculadora, ramais, estatísticas, sons por voz
+- [x] Timers, menu, corantes, ramais, estatísticas, sons por voz

@@ -27,7 +27,8 @@ const COOKIE = "panico_cfg";
 function Index() {
   const [s, setS] = useState<TimerCfg>(DEFAULTS);
   const [loaded, setLoaded] = useState(false);
-  useEffect(() => { setS({ ...DEFAULTS, ...readCookie<Partial<TimerCfg>>(COOKIE, {}) }); setLoaded(true); }, []);
+  const [laughEnabled, setLaughEnabled] = useState(true);
+  useEffect(() => { setS({ ...DEFAULTS, ...readCookie<Partial<TimerCfg>>(COOKIE, {}) }); setLaughEnabled(readCookie("night_laugh_enabled", true)); setLoaded(true); }, []);
   useEffect(() => { if (loaded) writeCookie(COOKIE, s); }, [s, loaded]);
 
   const t = useTimer("panic", panicInit(s));
@@ -85,6 +86,17 @@ function Index() {
               </select>
             </label>
           </div>
+          <label className="mt-3 flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={s.autoStart !== false} onChange={(e) => setS({ ...s, autoStart: e.target.checked })} />
+            Iniciar ao abrir o site
+          </label>
+          <details className="mt-3 text-xs text-muted-foreground">
+            <summary className="w-fit cursor-pointer">Opções adicionais</summary>
+            <label className="mt-2 flex items-center gap-2">
+              <input type="checkbox" checked={laughEnabled} onChange={(e) => { setLaughEnabled(e.target.checked); writeCookie("night_laugh_enabled", e.target.checked); }} />
+              Risada noturna
+            </label>
+          </details>
           <p className="mt-2 text-[11px] text-muted-foreground">O timer continua em segundo plano enquanto esta aba estiver aberta.</p>
         </section>
       </main>

@@ -45,4 +45,11 @@ describe("Ramais list from the hospital PDF", () => {
   it("returns nothing for an unrelated word", () => {
     expect(searchRamais("zzzq")).toEqual([]);
   });
+  it("finds full and partial extension numbers, including secondary extensions", () => {
+    expect(searchRamais("8678").map((r) => r.setor)).toEqual(["Laboratório"]);
+    expect(searchRamais("8661").map((r) => r.setor)).toEqual(["Farmácia central"]);
+    expect(searchRamais("867").map((r) => r.setor)).toContain("Laboratório");
+    expect(searchRamais("0800 726").map((r) => r.setor)).toEqual(["TI Help Desk"]);
+    expect(searchRamais("999999")).toEqual([]);
+  });
 });

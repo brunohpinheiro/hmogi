@@ -10,7 +10,6 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as CalculadoraRouteImport } from './routes/calculadora'
 import { Route as CorantesRouteImport } from './routes/corantes'
 import { Route as EstatisticasRouteImport } from './routes/estatisticas'
 import { Route as RamaisRouteImport } from './routes/ramais'
@@ -20,11 +19,6 @@ import { Route as UrinaliseRouteImport } from './routes/urinalise'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CalculadoraRoute = CalculadoraRouteImport.update({
-  id: '/calculadora',
-  path: '/calculadora',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CorantesRoute = CorantesRouteImport.update({
@@ -55,7 +49,6 @@ const UrinaliseRoute = UrinaliseRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/calculadora': typeof CalculadoraRoute
   '/corantes': typeof CorantesRoute
   '/estatisticas': typeof EstatisticasRoute
   '/ramais': typeof RamaisRoute
@@ -64,7 +57,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/calculadora': typeof CalculadoraRoute
   '/corantes': typeof CorantesRoute
   '/estatisticas': typeof EstatisticasRoute
   '/ramais': typeof RamaisRoute
@@ -74,7 +66,6 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/calculadora': typeof CalculadoraRoute
   '/corantes': typeof CorantesRoute
   '/estatisticas': typeof EstatisticasRoute
   '/ramais': typeof RamaisRoute
@@ -85,7 +76,6 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/calculadora'
     | '/corantes'
     | '/estatisticas'
     | '/ramais'
@@ -94,7 +84,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/calculadora'
     | '/corantes'
     | '/estatisticas'
     | '/ramais'
@@ -103,7 +92,6 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/calculadora'
     | '/corantes'
     | '/estatisticas'
     | '/ramais'
@@ -113,7 +101,6 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  CalculadoraRoute: typeof CalculadoraRoute
   CorantesRoute: typeof CorantesRoute
   EstatisticasRoute: typeof EstatisticasRoute
   RamaisRoute: typeof RamaisRoute
@@ -128,13 +115,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/calculadora': {
-      id: '/calculadora'
-      path: '/calculadora'
-      fullPath: '/calculadora'
-      preLoaderRoute: typeof CalculadoraRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/corantes': {
@@ -177,7 +157,6 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  CalculadoraRoute: CalculadoraRoute,
   CorantesRoute: CorantesRoute,
   EstatisticasRoute: EstatisticasRoute,
   RamaisRoute: RamaisRoute,

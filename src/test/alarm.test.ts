@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { calc, groupNames, laughDue, laughTimeFor, isNightHour, PANIC_DEFAULT, QUICK_DEFAULTS, playSound, readCookie, STAIN_DEFAULTS, writeCookie } from "@/lib/alarm";
+import { groupNames, laughDue, nightLaughDue, laughTimeFor, isNightHour, PANIC_DEFAULT, QUICK_DEFAULTS, playSound, readCookie, STAIN_DEFAULTS, writeCookie } from "@/lib/alarm";
 import { dismiss, dismissRinging, ensure, ensurePanicStarted, getState, pause, removePage, spawnQuick, start, stop } from "@/lib/timer-store";
 
 vi.mock("@/lib/alarm", async (importOriginal) => ({
@@ -77,8 +77,21 @@ describe("Requested timer rules", () => {
     expect(isNightHour(new Date(2026, 0, 1, 5, 59))).toBe(true);
     expect(isNightHour(new Date(2026, 0, 1, 6, 0))).toBe(false);
   });
-  it("calculator does the four operations", () => {
-    expect([calc(2, "+", 3), calc(2, "-", 3), calc(2, "×", 3), calc(6, "÷", 3), calc(1, "÷", 0)]).toEqual([5, -1, 6, 2, null]);
+  it("does not play the nightly laugh when disabled", () => {
+    const now = new Date(2026, 11, 5, 3, 0);
+    expect(nightLaughDue(now, now.getTime() - 1000, false)).toBe(false);
+    expect(nightLaughDue(now, now.getTime() - 1000, true)).toBe(true);
+  });
+  it("keeps panic stopped on opening when automatic start is disabled", async () => {
+    vi.resetModules();
+    const store = await import("@/lib/timer-store");
+    store.ensurePanicStarted({ ...PANIC_DEFAULT, autoStart: false });
+    expect(store.getState().timers["panic"]?.endAt).toBeNull();
+    store.ensurePanicStarted(PANIC_DEFAULT);
+    expect(store.getState().timers["panic"]?.endAt).toBeNull();
+    store.start("panic");
+    expect(store.getState().timers["panic"]?.endAt).toBe(Date.now() + 20 * 60000);
+    store.removePage("/");
   });
   it("stores settings in browser cookies", () => {
     writeCookie("alarm_test", { minutes: 15 });

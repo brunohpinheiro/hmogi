@@ -153,7 +153,13 @@ export function searchRamais(query: string, list: Ramal[] = RAMAIS) {
     .map((r) => {
       const setor = fuzzyScore(query, r.setor);
       const grupo = fuzzyScore(query, r.grupo);
-      const s = setor === null && grupo === null ? null : Math.min(setor ?? 1e9, grupo ?? 1e9);
+      const numberQuery = query.trim().replace(/[\s()\-]/g, "");
+      const ramal = /^\d+$/.test(numberQuery) ? r.ramal.split("/").reduce<number | null>((best, part) => {
+        const index = part.replace(/\D/g, "").indexOf(numberQuery);
+        return index < 0 ? best : Math.min(best ?? Infinity, index);
+      }, null) : null;
+      const scores = [setor, grupo, ramal].filter((score): score is number => score !== null);
+      const s = scores.length ? Math.min(...scores) : null;
       return { r, s };
     })
     .filter((x): x is { r: Ramal; s: number } => x.s !== null)

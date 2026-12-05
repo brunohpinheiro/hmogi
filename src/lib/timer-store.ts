@@ -24,7 +24,7 @@ export function ensurePanicStarted(cfg: TimerCfg) {
   if (panicInitialized) return;
   panicInitialized = true;
   ensure("panic", panicInit(cfg));
-  start("panic");
+  if (cfg.autoStart !== false) start("panic");
 }
 
 const emit = () => subs.forEach((f) => f());

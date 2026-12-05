@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { readCookie, uid, writeCookie } from "@/lib/alarm";
-import { bump, cellsPerMl, display, URINE_DEFAULTS, type Counter, type CounterKind } from "@/lib/urinalise";
+import { bump, cellsPerMl, display, resetCounters, URINE_DEFAULTS, type Counter, type CounterKind } from "@/lib/urinalise";
 
 export const Route = createFileRoute("/urinalise")({
   head: () => ({
@@ -38,6 +38,12 @@ function Page() {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
       if (e.ctrlKey || e.metaKey || e.altKey || (el && el.closest("input, textarea, select, [contenteditable=true]"))) return;
+      if (e.key === "Backspace") {
+        e.preventDefault();
+        setCounters(resetCounters);
+        setCells(0);
+        return;
+      }
       const k = e.key.toLowerCase();
       if (!counters.some((c) => c.key.toLowerCase() === k)) return;
       e.preventDefault();
@@ -58,7 +64,7 @@ function Page() {
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Contador</h2>
             <div className="flex gap-2">
-              <Button variant="ghost" size="sm" onClick={() => setCounters(counters.map((c) => ({ ...c, value: 0 })))}><RotateCcw className="h-4 w-4" /> Zerar</Button>
+              <Button variant="ghost" size="sm" onClick={() => { setCounters(resetCounters); setCells(0); }}><RotateCcw className="h-4 w-4" /> Zerar</Button>
               <Button variant="ghost" size="sm" onClick={() => setEditing(!editing)} aria-expanded={editing}><Settings2 className="h-4 w-4" /> {editing ? "Concluir" : "Configurar"}</Button>
             </div>
           </div>
