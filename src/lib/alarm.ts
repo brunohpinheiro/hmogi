@@ -16,8 +16,8 @@ export const STAIN_DEFAULTS = [{ id: "leishman", name: "Leishman", timers: [
 
 type SoundDef = { label: string; notes: [number, number][]; type: OscillatorType; url?: string; dur?: number; page?: string };
 export const SOUNDS: Record<string, SoundDef> = {
-  voz_panico: { label: "Aviso por voz", type: "sine", notes: [], url: vozPanico.url, dur: 1.9, page: "/" },
-  voz_teste: { label: "Aviso por voz", type: "sine", notes: [], url: vozTeste.url, dur: 1.7, page: "/testes-rapidos" },
+  voz_panico: { label: "Aviso por voz", type: "sine", notes: [], url: vozPanico, dur: 1.9, page: "/" },
+  voz_teste: { label: "Aviso por voz", type: "sine", notes: [], url: vozTeste, dur: 1.7, page: "/testes-rapidos" },
   bip: { label: "Bipe hospitalar", type: "sine", notes: [[880, 0.15], [0, 0.1], [880, 0.15], [0, 0.1], [880, 0.15]] },
   sirene: { label: "Sirene", type: "sawtooth", notes: [[600, 0.3], [900, 0.3], [600, 0.3], [900, 0.3]] },
   campainha: { label: "Campainha", type: "triangle", notes: [[1046, 0.25], [784, 0.4]] },
