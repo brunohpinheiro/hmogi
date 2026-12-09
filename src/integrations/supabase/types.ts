@@ -14,16 +14,85 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      admin_access_invites: {
+        Row: {
+          claimed_user: string | null
+          email: string
+        }
+        ComputedFields: never
+        Insert: {
+          claimed_user?: string | null
+          email: string
+        }
+        Update: {
+          claimed_user?: string | null
+          email?: string
+        }
+        Relationships: []
+      }
+      quick_test_lots: {
+        Row: {
+          id: string
+          lote: string
+          position: number
+          teste: string
+          updated_at: string
+          validade: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          lote?: string
+          position?: number
+          teste?: string
+          updated_at?: string
+          validade?: string
+        }
+        Update: {
+          id?: string
+          lote?: string
+          position?: number
+          teste?: string
+          updated_at?: string
+          validade?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      save_quick_test_lots: { Args: { _rows: Json }; Returns: undefined }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +219,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin"],
+    },
   },
 } as const

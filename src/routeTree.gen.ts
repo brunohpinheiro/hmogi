@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CorantesRouteImport } from './routes/corantes'
 import { Route as EstatisticasRouteImport } from './routes/estatisticas'
 import { Route as RamaisRouteImport } from './routes/ramais'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TestesRapidosRouteImport } from './routes/testes-rapidos'
 import { Route as UrinaliseRouteImport } from './routes/urinalise'
 
@@ -36,6 +37,11 @@ const RamaisRoute = RamaisRouteImport.update({
   path: '/ramais',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TestesRapidosRoute = TestesRapidosRouteImport.update({
   id: '/testes-rapidos',
   path: '/testes-rapidos',
@@ -52,6 +58,7 @@ export interface FileRoutesByFullPath {
   '/corantes': typeof CorantesRoute
   '/estatisticas': typeof EstatisticasRoute
   '/ramais': typeof RamaisRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/testes-rapidos': typeof TestesRapidosRoute
   '/urinalise': typeof UrinaliseRoute
 }
@@ -60,6 +67,7 @@ export interface FileRoutesByTo {
   '/corantes': typeof CorantesRoute
   '/estatisticas': typeof EstatisticasRoute
   '/ramais': typeof RamaisRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/testes-rapidos': typeof TestesRapidosRoute
   '/urinalise': typeof UrinaliseRoute
 }
@@ -69,6 +77,7 @@ export interface FileRoutesById {
   '/corantes': typeof CorantesRoute
   '/estatisticas': typeof EstatisticasRoute
   '/ramais': typeof RamaisRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/testes-rapidos': typeof TestesRapidosRoute
   '/urinalise': typeof UrinaliseRoute
 }
@@ -79,6 +88,7 @@ export interface FileRouteTypes {
     | '/corantes'
     | '/estatisticas'
     | '/ramais'
+    | '/reset-password'
     | '/testes-rapidos'
     | '/urinalise'
   fileRoutesByTo: FileRoutesByTo
@@ -87,6 +97,7 @@ export interface FileRouteTypes {
     | '/corantes'
     | '/estatisticas'
     | '/ramais'
+    | '/reset-password'
     | '/testes-rapidos'
     | '/urinalise'
   id:
@@ -95,6 +106,7 @@ export interface FileRouteTypes {
     | '/corantes'
     | '/estatisticas'
     | '/ramais'
+    | '/reset-password'
     | '/testes-rapidos'
     | '/urinalise'
   fileRoutesById: FileRoutesById
@@ -104,6 +116,7 @@ export interface RootRouteChildren {
   CorantesRoute: typeof CorantesRoute
   EstatisticasRoute: typeof EstatisticasRoute
   RamaisRoute: typeof RamaisRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   TestesRapidosRoute: typeof TestesRapidosRoute
   UrinaliseRoute: typeof UrinaliseRoute
 }
@@ -138,6 +151,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RamaisRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/testes-rapidos': {
       id: '/testes-rapidos'
       path: '/testes-rapidos'
@@ -160,6 +180,7 @@ const rootRouteChildren: RootRouteChildren = {
   CorantesRoute: CorantesRoute,
   EstatisticasRoute: EstatisticasRoute,
   RamaisRoute: RamaisRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   TestesRapidosRoute: TestesRapidosRoute,
   UrinaliseRoute: UrinaliseRoute,
 }
