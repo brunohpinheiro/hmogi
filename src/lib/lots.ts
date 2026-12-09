@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 export const lotSchema = z.object({
+  id: z.string().uuid().optional(),
   teste: z.string().trim().max(100),
   lote: z.string().trim().max(100),
   validade: z.string().refine(value => {

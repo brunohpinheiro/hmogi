@@ -14,7 +14,7 @@ export function LotTable() {
   const { identity } = useLotAuth();
   const client = useQueryClient();
   const query = useQuery({ queryKey: LOTS_KEY, refetchInterval: 30000, queryFn: async () => {
-    const { data, error } = await supabase.from("quick_test_lots").select("teste,lote,validade,position").order("position");
+    const { data, error } = await supabase.from("quick_test_lots").select("id,teste,lote,validade,position").order("position");
     if (error) throw error;
     return data;
   } });
@@ -30,7 +30,7 @@ export function LotTable() {
     if (!parsed.success) { setMessage("Confira as validades (dd/mm/aaaa) e os campos, com até 100 caracteres."); return; }
     setBusy(true); setMessage("");
     try {
-      const { error } = await supabase.rpc("save_quick_test_lots", { _rows: parsed.data });
+      const { error } = await supabase.rpc("save_quick_test_lots", { _rows: parsed.data.map(row => ({ ...row, id: row.id ?? crypto.randomUUID() })) });
       if (error) throw error;
       setDraft(null); await client.invalidateQueries({ queryKey: LOTS_KEY }); setMessage("Lotes salvos.");
     } catch { setMessage("Não foi possível salvar. Verifique a conexão e a permissão administrativa."); }
@@ -62,7 +62,7 @@ export function LotTable() {
         </tbody>
       </table>
       {!query.isPending && !query.isError && !rows.length && <p className="py-3 text-sm text-muted-foreground">Nenhum lote cadastrado.</p>}
-      {identity?.isAdmin && <div className="mt-3 flex flex-wrap gap-2">{editing ? <><Button disabled={busy} size="sm" onClick={save}><Save className="h-4 w-4" />{busy ? "Salvando…" : "Salvar lotes"}</Button><Button disabled={busy} variant="ghost" size="sm" onClick={() => { setDraft(null); setMessage(""); }}>Cancelar</Button><Button disabled={busy || rows.length >= 100} variant="ghost" size="sm" onClick={() => setDraft([...rows, { teste: "", lote: "", validade: "" }])}><Plus className="h-4 w-4" />Adicionar linha</Button></> : <Button disabled={query.isPending || query.isError} variant="outline" size="sm" onClick={() => { setDraft(rows.map(({ teste, lote, validade }) => ({ teste, lote, validade }))); setMessage(""); }}><Pencil className="h-4 w-4" />Editar lotes</Button>}<Button disabled={busy} variant="ghost" size="sm" onClick={importLocal}><Download className="h-4 w-4" />Importar deste navegador</Button></div>}
+      {identity?.isAdmin && <div className="mt-3 flex flex-wrap gap-2">{editing ? <><Button disabled={busy} size="sm" onClick={save}><Save className="h-4 w-4" />{busy ? "Salvando…" : "Salvar lotes"}</Button><Button disabled={busy} variant="ghost" size="sm" onClick={() => { setDraft(null); setMessage(""); }}>Cancelar</Button><Button disabled={busy || rows.length >= 100} variant="ghost" size="sm" onClick={() => setDraft([...rows, { teste: "", lote: "", validade: "" }])}><Plus className="h-4 w-4" />Adicionar linha</Button></> : <Button disabled={query.isPending || query.isError} variant="outline" size="sm" onClick={() => { setDraft(rows.map(({ teste, lote, validade, ...rest }) => ({ teste, lote, validade, ...('id' in rest && typeof rest.id === 'string' ? { id: rest.id } : {}) }))); setMessage(""); }}><Pencil className="h-4 w-4" />Editar lotes</Button>}<Button disabled={busy} variant="ghost" size="sm" onClick={importLocal}><Download className="h-4 w-4" />Importar deste navegador</Button></div>}
       {message && <p role="status" className="mt-3 text-xs text-muted-foreground">{message}</p>}
     </section>
   );
