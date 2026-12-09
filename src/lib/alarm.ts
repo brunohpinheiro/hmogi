@@ -107,6 +107,9 @@ export function playLaugh() {
     o.start(t); lfo.start(t); o.stop(t + d + 0.02); lfo.stop(t + d + 0.02);
     t += d + 0.06;
   }
+  if (typeof window !== "undefined") {
+    (window as unknown as { playLaugh?: typeof playLaugh }).playLaugh = playLaugh;
+  }
   const o = c.createOscillator(), g = c.createGain();
   o.type = "sawtooth"; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(70, t + 1.2);
   g.gain.setValueAtTime(0.3, t); g.gain.exponentialRampToValueAtTime(0.001, t + 1.2);
