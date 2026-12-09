@@ -11,6 +11,8 @@
 - [x] Botão "Mapa de trabalho"
 - [x] Tela Urinálise: contadores por tecla configuráveis + cálculo células/mL
 - [x] Tabela Teste/Lote/Validade em Testes rápidos
+- [x] Integrar botões rápidos à seção de timers ativos, com a tabela ao lado
+- [x] Validar nova disposição na prévia (computador e celular) e testes automáticos: 41 passaram
 
 # Concluído antes
 - [x] Timers, menu, corantes, ramais, estatísticas, sons por voz
