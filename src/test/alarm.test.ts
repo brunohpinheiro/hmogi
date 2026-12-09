@@ -22,7 +22,7 @@ describe("Requested timer rules", () => {
   });
   it("provides the requested quick presets with repeating grave sound and auto-delete", () => {
     expect(QUICK_DEFAULTS.map(({ label, minutes, sound, repeat, autoDelete }) => [label, minutes, sound, repeat, autoDelete])).toEqual([
-      ["Covid", 15, "pulso", true, true], ["VSR", 15, "pulso", true, true], ["Influenza", 15, "pulso", true, true], ["Dengue NS1", 15, "pulso", true, true], ["Streptococcus", 10, "pulso", true, true],
+      ["Covid/Influenza", 15, "pulso", true, true], ["VSR", 15, "pulso", true, true], ["Dengue NS1", 15, "pulso", true, true], ["Streptococcus", 10, "pulso", true, true],
     ]);
   });
   it("allows a background midnight check during the first five minutes only", () => {
@@ -42,8 +42,7 @@ describe("Requested timer rules", () => {
     expect(getState().timers["chain-next"]?.endAt).toBe(Date.now() + 300000);
   });
   it("provides Leishman with Corante at 3 minutes and Tampão at 5", () => {
-    expect(STAIN_DEFAULTS[0]?.timers.map((t) => [t.label, t.minutes])).toEqual([["Corante", 3], ["Tampão", 5]]);
-  });
+    expect(STAIN_DEFAULTS[0]?.timers.map((t) => [t.label, t.minutes])).toEqual([["Secagem da lâmina", 5], ["Corante", 3], ["Tampão", 5]]);
   it("plays once and finishes", () => {
     ensure("a", { label: "A", page: "/x", minutes: 1, sound: "bip", repeat: false });
     start("a"); vi.advanceTimersByTime(61000);
