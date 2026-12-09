@@ -9,7 +9,7 @@ const qp = (label: string, minutes: number): QuickPreset => ({ id: `q-${label.to
 export const QUICK_DEFAULTS: QuickPreset[] = [qp("Covid/Influenza", 15), qp("VSR", 15), qp("Dengue NS1", 15), qp("Streptococcus", 10)];
 export const isNightHour = (d: Date) => d.getHours() >= 19 || d.getHours() < 6;
 export const STAIN_DEFAULTS = [{ id: "leishman", name: "Leishman", timers: [
-  { id: "leishman-corante", label: "Secagem da lâmina", minutes: 5, sound: "bip", repeat: false },
+  { id: "leishman-secagem", label: "Secagem da lâmina", minutes: 5, sound: "bip", repeat: false },
   { id: "leishman-corante", label: "Corante", minutes: 3, sound: "bip", repeat: false },
   { id: "leishman-tampao", label: "Tampão", minutes: 5, sound: "bip", repeat: false },
 ] }];
