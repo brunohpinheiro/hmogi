@@ -43,6 +43,7 @@ describe("Requested timer rules", () => {
   });
   it("provides Leishman with Corante at 3 minutes and Tampão at 5", () => {
     expect(STAIN_DEFAULTS[0]?.timers.map((t) => [t.label, t.minutes])).toEqual([["Secagem da lâmina", 5], ["Corante", 3], ["Tampão", 5]]);
+  });
   it("plays once and finishes", () => {
     ensure("a", { label: "A", page: "/x", minutes: 1, sound: "bip", repeat: false });
     start("a"); vi.advanceTimersByTime(61000);
