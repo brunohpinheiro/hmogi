@@ -107,13 +107,13 @@ export function playLaugh() {
     o.start(t); lfo.start(t); o.stop(t + d + 0.02); lfo.stop(t + d + 0.02);
     t += d + 0.06;
   }
-  if (typeof window !== "undefined") {
-    (window as unknown as { playLaugh?: typeof playLaugh }).playLaugh = playLaugh;
-  }
   const o = c.createOscillator(), g = c.createGain();
   o.type = "sawtooth"; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(70, t + 1.2);
   g.gain.setValueAtTime(0.3, t); g.gain.exponentialRampToValueAtTime(0.001, t + 1.2);
   o.connect(g).connect(c.destination); o.start(t); o.stop(t + 1.25);
+}
+if (typeof window !== "undefined") {
+  (window as unknown as { playLaugh?: typeof playLaugh }).playLaugh = playLaugh;
 }
 /** Random laugh moment for a night: between 00:00 and 06:00 of the given day (rand in [0,1)). */
 export function laughTimeFor(day: Date, rand: number): number {
