@@ -2,6 +2,7 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { BarChart3, Hospital, MoonStar, Pause, Play, Sun } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { QuickNote } from "@/components/QuickNote";
+import { TimerEndTime } from "@/components/TimerEndTime";
 import { Button } from "@/components/ui/button";
 import { ensureAudio, fmt, groupNames, isNightHour, nightLaughDue, laughTimeFor, PANIC_DEFAULT, playLaugh, readCookie, writeCookie, type TimerCfg } from "@/lib/alarm";
 import { dismiss, ensurePanicStarted, isActive, pause, remainingOf, resume, useTimers } from "@/lib/timer-store";
@@ -91,7 +92,10 @@ function MinimizedTimers() {
         <div key={e.id} className={`flex shrink-0 items-center gap-1 rounded-md border bg-secondary py-0.5 pl-2 pr-0.5 text-xs ${e.ringing ? "text-destructive" : ""}`}>
           <Button variant="ghost" onClick={() => navigate({ to: e.page as "/" })} title={`Abrir ${e.label}`} className="h-6 gap-1.5 px-0 text-xs text-inherit">
             <span className="max-w-24 truncate font-medium">{groupNames(e.label).join(", ")}</span>
-            <span className={`tabular-nums ${e.ringing ? "text-destructive" : "text-muted-foreground"}`}>{fmt(remainingOf(e, s.now))}</span>
+            <span className="flex flex-col items-start leading-tight">
+              <span className={`tabular-nums ${e.ringing ? "text-destructive" : "text-muted-foreground"}`}>{fmt(remainingOf(e, s.now))}</span>
+              <TimerEndTime endAt={e.endAt} className="text-[10px]" />
+            </span>
           </Button>
           {e.ringing ? (
             <Button variant="ghost" size="sm" className="h-6 px-1.5 text-[11px] text-destructive" onClick={() => dismiss(e.id)}>Dispensar</Button>

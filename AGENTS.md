@@ -14,3 +14,4 @@
 - Optional panic startup and nightly audio settings use browser cookies; the shared timer initializer and audio scheduler enforce them so navigation preserves the user's choices.
 - Quick notes use a browser cookie shared across routes; statistics reuse the existing browser history and split merged labels per name, keeping this device-only app independent of hosted services.
 - Urinalysis counter logic and the cells/mL formula live in browser-safe src/lib/urinalise.ts so they are unit-tested apart from the route; counters and volumes persist in cookies like other settings.
+- Timer completion labels use the shared TimerEndTime component and the store deadline, so full and minimized timers show the same local time and update on resume.

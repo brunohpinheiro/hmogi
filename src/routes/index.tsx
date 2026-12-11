@@ -3,6 +3,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
+import { TimerEndTime } from "@/components/TimerEndTime";
 import { Button } from "@/components/ui/button";
 import { panicInit, useTimer } from "@/lib/timer-store";
 import { fmt, PANIC_DEFAULT, playSound, readCookie, soundsFor, writeCookie, type TimerCfg } from "@/lib/alarm";
@@ -44,6 +45,7 @@ function Index() {
           <p className={`my-6 font-panic-timer text-7xl font-normal leading-none tabular-nums text-primary sm:text-[10rem] `}>
             {fmt(t.remaining)}
           </p>
+          <TimerEndTime endAt={t.e.endAt} className="mb-4 block text-sm" />
           <div className="mx-auto mb-10 h-3 max-w-lg overflow-hidden rounded-full bg-secondary">
             <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${t.progress * 100}%` }} />
           </div>

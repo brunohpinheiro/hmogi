@@ -1,5 +1,6 @@
 import { Minus, Pause, Play, Settings2, Square } from "lucide-react";
 import { useState } from "react";
+import { TimerEndTime } from "@/components/TimerEndTime";
 import { Button } from "@/components/ui/button";
 import { fmt, groupNames, playSound, soundsFor, type TimerCfg } from "@/lib/alarm";
 import { useTimer } from "@/lib/timer-store";
@@ -55,6 +56,7 @@ export function ClockTimer({ id, page, label, cfg, onChange, onRename, onRemove,
           {!t.pristine && <span className="text-[10px] tabular-nums text-muted-foreground">{fmt(t.total)}</span>}
         </div>
       </div>
+      <TimerEndTime endAt={t.e.endAt} className="mt-2 text-xs" />
       {namesBelow && (
         <ul aria-label="Testes" className="mt-3 w-full list-disc space-y-0.5 pl-8 text-sm font-semibold text-primary">
           {groupNames(label).map((n) => <li key={n} className="break-words">{n}</li>)}
